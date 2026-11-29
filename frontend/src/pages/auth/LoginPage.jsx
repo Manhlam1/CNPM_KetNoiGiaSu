@@ -7,6 +7,7 @@ import { authApi } from '../../api/accountApi';
 import { AuthShell } from '../../components/layout/AuthShell';
 import { Alert, Button, Field, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { safeNext } from '../../components/RequireAuth';
 
 const DEMO = [
   ['Học viên', 'hocvien@tutorhub.vn'],
@@ -35,7 +36,7 @@ export function LoginPage() {
     try {
       const res = await authApi.login(form.email, form.password);
       signIn(res);
-      navigate(params.get('next') || '/app', { replace: true });
+      navigate(safeNext(params.get('next')), { replace: true });
     } catch (err) {
       setError(err.message);
       setErrorCode(err.errorCode);

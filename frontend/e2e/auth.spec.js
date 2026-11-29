@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { ACCOUNTS, login } from './helpers';
+
+test('form đăng nhập báo lỗi ngay dưới ô khi bỏ trống', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.getByText('Nhập email')).toBeVisible();
+  await expect(page.getByText('Nhập mật khẩu')).toBeVisible();
+  await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('sai mật khẩu thì hiện thông báo của máy chủ', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(ACCOUNTS.student);
+  await page.getByLabel('Mật khẩu').fill('sai-mat-khau');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.locator('[data-slot=alert]')).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test('trang cần đăng nhập chuyển về /login rồi quay lại đúng trang', async ({ page }) => {
+  await page.goto('/app/bookings');
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.getByLabel('Email').fill(ACCOUNTS.student);
+  await page.getByLabel('Mật khẩu').fill('123456');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/bookings/);
+});
+
+test('mỗi vai trò thấy menu riêng', async ({ page }) => {
+  await login(page, ACCOUNTS.admin);
+  await expect(page.getByRole('link', { name: 'Duyệt gia sư' })).toBeVisible();
+});
+
+test('đổi giao diện tối và nhớ sau khi tải lại', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Chuyển sang giao diện tối' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+});

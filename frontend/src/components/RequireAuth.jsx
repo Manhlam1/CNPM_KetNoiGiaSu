@@ -19,10 +19,18 @@ export function RequireAuth({ roles, children }) {
   return children;
 }
 
-/** Trang chỉ dành cho khách (đã đăng nhập thì vào /app) */
+/** Chỉ nhận đường dẫn nội bộ cho ?next= (chặn chuyển hướng ra trang ngoài kiểu ?next=//evil.com) */
+export const safeNext = (v) => (v && v.startsWith('/') && !v.startsWith('//') ? v : '/app');
+
+/**
+ * Trang chỉ dành cho khách (đã đăng nhập thì vào /app hoặc trang ?next=).
+ * Cần tôn trọng ?next= vì ngay khi đăng nhập xong, user có giá trị và component này
+ * render lại trước khi trang đăng nhập kịp tự chuyển hướng.
+ */
 export function GuestOnly({ children }) {
   const { user, initializing } = useAuth();
+  const location = useLocation();
   if (initializing) return <FullPageLoader />;
-  if (user) return <Navigate to="/app" replace />;
+  if (user) return <Navigate to={safeNext(new URLSearchParams(location.search).get('next'))} replace />;
   return children;
 }
