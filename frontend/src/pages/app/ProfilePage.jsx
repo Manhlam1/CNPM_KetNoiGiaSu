@@ -71,7 +71,7 @@ export function ProfilePage() {
               <Avatar name={user.fullName} url={user.avatarUrl} size={96} />
               <button
                 onClick={() => fileRef.current?.click()}
-                className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full border border-line bg-white text-ink-soft hover:text-violet"
+                className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full border border-line bg-surface text-ink-soft hover:text-violet"
                 aria-label="Đổi ảnh đại diện"
               >
                 <Camera className="size-4" />

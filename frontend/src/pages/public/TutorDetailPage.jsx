@@ -50,7 +50,7 @@ export function TutorDetailPage() {
 
   return (
     <div className="pb-28 lg:pb-16">
-      <section className="border-b border-line bg-white">
+      <section className="border-b border-line bg-surface">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr_auto] lg:items-center">
           <Avatar
             name={t.fullName}
@@ -164,7 +164,7 @@ export function TutorDetailPage() {
         </div>
 
         <aside className="max-lg:hidden lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius-md)] border border-line bg-white p-5">
+          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-5">
             <div className="tabular text-[28px] font-bold">{money(t.hourlyRate)}</div>
             <div className="text-sm text-muted">mỗi giờ học</div>
             <div className="mt-4 flex flex-col gap-2">
@@ -187,7 +187,7 @@ export function TutorDetailPage() {
       </div>
 
       {/* Màn hình nhỏ: thanh đặt lịch dính đáy thay cho thẻ bên phải */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="tabular text-lg font-bold">{money(t.hourlyRate)}</div>

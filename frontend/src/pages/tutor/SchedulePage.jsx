@@ -31,7 +31,7 @@ const TIMES = Array.from({ length: (23 - 6) * 4 + 1 }, (_, i) => {
 const SLOT_STYLE = {
   AVAILABLE: 'border-violet/30 bg-violet-tint text-violet',
   HELD: 'border-warn/40 bg-warn-tint text-warn',
-  BOOKED: 'border-ink/20 bg-ink text-white',
+  BOOKED: 'border-ink/20 bg-ink text-paper',
 };
 
 export function SchedulePage() {
@@ -116,7 +116,7 @@ export function SchedulePage() {
                     type="button"
                     key={v}
                     onClick={() => setForm({ ...form, type: v })}
-                    className={cx('rounded px-2 py-1.5 text-sm', form.type === v ? 'bg-white font-semibold text-ink shadow-sm' : 'text-ink-soft')}
+                    className={cx('rounded px-2 py-1.5 text-sm', form.type === v ? 'bg-surface font-semibold text-ink shadow-sm' : 'text-ink-soft')}
                   >
                     {l}
                   </button>
@@ -254,7 +254,7 @@ export function SchedulePage() {
                           <Hint label="Hủy khung giờ này">
                             <button
                               onClick={() => cancelSlot(s)}
-                              className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-white/60 hover:opacity-100"
+                              className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-surface/60 hover:opacity-100"
                               aria-label="Hủy khung giờ này"
                             >
                               <X className="size-3.5" />

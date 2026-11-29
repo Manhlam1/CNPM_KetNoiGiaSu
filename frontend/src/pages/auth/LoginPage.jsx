@@ -92,7 +92,7 @@ export function LoginPage() {
                 setValue('email', email, { shouldValidate: true });
                 setValue('password', '123456', { shouldValidate: true });
               }}
-              className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
+              className="rounded-full border border-line bg-surface px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
             >
               {label}
             </button>

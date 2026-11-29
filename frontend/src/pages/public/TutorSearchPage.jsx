@@ -94,7 +94,7 @@ export function TutorSearchPage() {
               onClick={() => set('mode', v)}
               className={cx(
                 'flex-1 rounded-[var(--radius-sm)] border px-2 py-1.5 text-sm',
-                (params.get('mode') || '') === v ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-white text-ink-soft',
+                (params.get('mode') || '') === v ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-surface text-ink-soft',
               )}
             >
               {l}
@@ -180,7 +180,7 @@ export function TutorSearchPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className={cx('rounded-[var(--radius-md)] border border-line bg-white p-5 lg:block', showFilters ? 'block' : 'hidden')}>
+        <aside className={cx('rounded-[var(--radius-md)] border border-line bg-surface p-5 lg:block', showFilters ? 'block' : 'hidden')}>
           {filters}
         </aside>
         <div>
@@ -194,7 +194,7 @@ export function TutorSearchPage() {
             <EmptyState title="Chưa có gia sư khớp bộ lọc">Thử bỏ bớt điều kiện, chọn thành phố khác hoặc tăng mức học phí.</EmptyState>
           )}
           {data && data.items.length > 0 && (
-            <div className={cx('rounded-[var(--radius-md)] border border-line bg-white', loading && 'opacity-60')}>
+            <div className={cx('rounded-[var(--radius-md)] border border-line bg-surface', loading && 'opacity-60')}>
               {data.items.map((t) => (
                 <TutorRow key={t.id} t={t} />
               ))}

@@ -58,7 +58,7 @@ export function RegisterPage() {
                 key={r.value}
                 className={cx(
                   'cursor-pointer rounded-[var(--radius-md)] border p-3 transition-colors',
-                  on ? 'border-violet bg-violet-tint' : 'border-line bg-white hover:border-ink-soft/40',
+                  on ? 'border-violet bg-violet-tint' : 'border-line bg-surface hover:border-ink-soft/40',
                 )}
               >
                 <input type="radio" name="role" value={r.value} {...register('role')} className="sr-only" />

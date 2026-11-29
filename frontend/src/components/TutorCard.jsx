@@ -18,19 +18,19 @@ export function TutorCard({ t }) {
       {/* Điểm bút đỏ chấm ở góc trang vở */}
       {t.ratingCount > 0 && t.ratingAvg ? (
         <div
-          className="absolute right-4 top-4 grid size-12 rotate-[-8deg] place-items-center rounded-full border-2 border-redpen bg-white/85 font-[family-name:var(--font-hand)] text-[22px] leading-none text-redpen"
+          className="absolute right-4 top-4 grid size-12 rotate-[-8deg] place-items-center rounded-full border-2 border-redpen bg-surface/85 font-[family-name:var(--font-hand)] text-[22px] leading-none text-redpen"
           aria-label={`Điểm đánh giá ${t.ratingAvg} trên 5, ${t.ratingCount} đánh giá`}
         >
           {Number(t.ratingAvg).toFixed(1)}
         </div>
       ) : (
-        <span className="absolute right-4 top-5 rotate-[-4deg] rounded bg-white/85 px-1.5 font-[family-name:var(--font-hand)] text-lg text-violet">
+        <span className="absolute right-4 top-5 rotate-[-4deg] rounded bg-surface/85 px-1.5 font-[family-name:var(--font-hand)] text-lg text-violet">
           Gia sư mới
         </span>
       )}
 
       <div className="-mt-9 flex flex-1 flex-col px-5 pb-5">
-        <Avatar name={t.fullName} url={t.avatarUrl} size={64} className="ring-4 ring-white" />
+        <Avatar name={t.fullName} url={t.avatarUrl} size={64} className="ring-4 ring-surface" />
         <h3 className="mt-3 text-[17px] font-semibold leading-snug">
           <Link to={`/tutors/${t.id}`} className="after:absolute after:inset-0 group-hover:text-violet">
             {t.fullName}

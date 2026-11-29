@@ -21,16 +21,16 @@ export function PaymentsPage() {
       {summary.error && <Alert tone="bad">{summary.error.message}</Alert>}
       {s && (
         <div className="mb-6 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Tổng đã thanh toán" value={money(s.totalPaid)} />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="TutorHub đang giữ" value={money(s.heldInEscrow)} sub="Chưa chuyển cho gia sư" />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Đã được hoàn" value={money(s.totalRefunded)} />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Số dư ví hoàn tiền" value={money(s.balance)} sub="Bản demo: tiền hoàn được ghi vào ví" />
           </div>
         </div>

@@ -1,11 +1,13 @@
 'use client';
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import { Toaster as Sonner } from 'sonner';
+import { useTheme } from '@/context/ThemeContext';
 const Toaster = ({ ...props }) => {
-  // TutorHub chưa có dark mode nên cố định theme sáng (bản gốc dùng next-themes)
+  // Bản gốc dùng next-themes; TutorHub lấy giao diện từ ThemeContext
+  const { theme } = useTheme();
   return (
     <Sonner
-      theme="light"
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

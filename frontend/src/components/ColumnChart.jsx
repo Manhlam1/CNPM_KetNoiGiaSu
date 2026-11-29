@@ -92,7 +92,7 @@ export function ColumnChart({ data, format = (v) => v, compact = format, height 
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[var(--radius-sm)] border border-line bg-white px-3 py-1.5 text-sm shadow-md"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-1.5 text-sm shadow-md"
           style={{ left: m.left + band * hover + band / 2, top: Math.max(0, y(data[hover].value) - 52) }}
         >
           <div className="tabular font-semibold text-ink">{format(data[hover].value)}</div>

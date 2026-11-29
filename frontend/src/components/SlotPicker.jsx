@@ -117,7 +117,7 @@ export function SlotPicker({ tutor, disabled }) {
           return (
             <div
               key={k}
-              className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-white' : 'border-dashed border-line bg-wash/50')}
+              className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-surface' : 'border-dashed border-line bg-wash/50')}
             >
               <div className="mb-1.5 text-center">
                 <div className="text-xs capitalize text-muted">{l.weekday}</div>
@@ -133,7 +133,7 @@ export function SlotPicker({ tutor, disabled }) {
                     aria-pressed={selected?.id === s.id}
                     className={cx(
                       'tabular rounded px-1 py-1.5 text-[13px] font-medium transition-colors',
-                      selected?.id === s.id ? 'bg-violet text-white' : 'bg-violet-tint text-violet hover:bg-violet/15',
+                      selected?.id === s.id ? 'bg-violet text-on-accent' : 'bg-violet-tint text-violet hover:bg-violet/15',
                       disabled && 'cursor-not-allowed opacity-50',
                     )}
                   >

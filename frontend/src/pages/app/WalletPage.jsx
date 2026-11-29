@@ -55,16 +55,16 @@ export function WalletPage() {
       {summary.error && <Alert tone="bad">{summary.error.message}</Alert>}
       {s && (
         <div className="mb-6 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Số dư rút được" value={money(s.balance)} />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="TutorHub đang giữ" value={money(s.heldInEscrow)} sub="Học phí các buổi chưa hoàn tất" />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Tổng đã nhận" value={money(s.totalEarned)} />
           </div>
-          <div className="bg-white p-5">
+          <div className="bg-surface p-5">
             <Stat label="Đã rút" value={money(s.withdrawn)} sub={s.pendingWithdrawal ? `${money(s.pendingWithdrawal)} đang chờ duyệt` : null} />
           </div>
         </div>

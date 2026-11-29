@@ -52,7 +52,7 @@ export function DatePicker({
           variant="outline"
           aria-label={ariaLabel}
           aria-required={required || undefined}
-          className={cn('w-full justify-start bg-white font-normal', !value && 'text-muted', className)}
+          className={cn('w-full justify-start bg-surface font-normal', !value && 'text-muted', className)}
         >
           <CalendarDays className="size-4 text-muted" aria-hidden />
           {value ? pretty(value, compact) : placeholder}

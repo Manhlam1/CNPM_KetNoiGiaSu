@@ -22,16 +22,16 @@ export function FinancePage() {
       {inv && (
         <>
           <div className="mb-4 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Tổng học viên đã trả" value={money(inv.totalIn)} />
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Ví giữ hộ (escrow)" value={money(summary.data.balances.ESCROW)} sub="Chờ buổi học hoàn tất" />
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Hoa hồng nền tảng" value={money(summary.data.balances.PLATFORM)} />
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Đã chi ra" value={money(inv.paidOut)} sub="Cho gia sư, hoa hồng và hoàn tiền" />
             </div>
           </div>

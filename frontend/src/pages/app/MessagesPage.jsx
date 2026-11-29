@@ -113,11 +113,11 @@ function Thread({ conv, onSent }) {
                   <div
                     className={cx(
                       'max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug',
-                      mine ? 'rounded-br-md bg-violet text-white' : 'rounded-bl-md bg-wash text-ink',
+                      mine ? 'rounded-br-md bg-violet text-on-accent' : 'rounded-bl-md bg-wash text-ink',
                     )}
                   >
                     <p className="whitespace-pre-wrap break-words">{m.content}</p>
-                    <div className={cx('mt-0.5 text-right text-[11px]', mine ? 'text-white/70' : 'text-muted')}>{time(m.createdAt)}</div>
+                    <div className={cx('mt-0.5 text-right text-[11px]', mine ? 'text-on-accent/70' : 'text-muted')}>{time(m.createdAt)}</div>
                   </div>
                 </div>
                 {mine && lastMine?.id === m.id && <div className="mt-0.5 text-right text-[11px] text-muted">{m.readAt ? 'Đã xem' : 'Đã gửi'}</div>}
@@ -215,7 +215,7 @@ export function MessagesPage() {
   return (
     <>
       <PageHeader title="Tin nhắn" />
-      <div className="grid h-[calc(100vh-13rem)] min-h-[480px] overflow-hidden rounded-[var(--radius-md)] border border-line bg-white md:grid-cols-[300px_1fr]">
+      <div className="grid h-[calc(100vh-13rem)] min-h-[480px] overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface md:grid-cols-[300px_1fr]">
         <aside className={cx('thin-scroll min-h-0 overflow-y-auto border-r border-line', id && 'hidden md:block')}>
           {!convs && (
             <div className="p-4">
@@ -242,7 +242,7 @@ export function MessagesPage() {
                   <div className="flex items-center gap-2">
                     <span className={cx('truncate text-sm', c.unread ? 'text-ink' : 'text-muted')}>{c.lastMessagePreview || 'Chưa có tin nhắn'}</span>
                     {c.unread > 0 && (
-                      <span className="tabular ml-auto rounded-full bg-redpen px-1.5 text-xs font-semibold text-white">{c.unread}</span>
+                      <span className="tabular ml-auto rounded-full bg-redpen px-1.5 text-xs font-semibold text-on-accent">{c.unread}</span>
                     )}
                   </div>
                 </div>

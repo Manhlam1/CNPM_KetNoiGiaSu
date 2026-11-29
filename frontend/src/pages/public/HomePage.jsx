@@ -23,11 +23,11 @@ function EscrowSlip({ commission }) {
     { title: `Gia sư nhận ${money(EXAMPLE_FEE - fee)}`, note: `Đã trừ ${commission}% phí nền tảng (${money(fee)})` },
   ];
   return (
-    <div className="relative mx-auto w-full max-w-sm rotate-[1.5deg] rounded-b-[var(--radius-md)] bg-white px-6 pb-6 pt-7 shadow-[0_18px_40px_-18px_rgba(27,35,51,0.35)]">
+    <div className="relative mx-auto w-full max-w-sm rotate-[1.5deg] rounded-b-[var(--radius-md)] bg-surface px-6 pb-6 pt-7 shadow-[0_18px_40px_-18px_rgba(27,35,51,0.35)]">
       <div
         aria-hidden
         className="absolute inset-x-0 -top-2 h-3"
-        style={{ background: 'radial-gradient(circle at 8px -2px, transparent 7px, #fff 7.5px) 0 0 / 16px 12px repeat-x' }}
+        style={{ background: 'radial-gradient(circle at 8px -2px, transparent 7px, var(--color-surface) 7.5px) 0 0 / 16px 12px repeat-x' }}
       />
       <div className="flex items-baseline justify-between">
         <span className="font-semibold">Phiếu học phí</span>
@@ -164,7 +164,7 @@ export function HomePage() {
                     <Link
                       key={s.id}
                       to={`/tutors?subjectId=${s.id}`}
-                      className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
+                      className="rounded-full border border-line bg-surface px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
                     >
                       {s.name}
                     </Link>
@@ -177,7 +177,7 @@ export function HomePage() {
       </section>
 
       {/* Dải cam kết: số liệu lấy từ cấu hình hệ thống */}
-      <section className="border-b border-line bg-white">
+      <section className="border-b border-line bg-surface">
         <dl className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:grid-cols-3">
           {[
             [`${policies?.fullRefundHours ?? 24} giờ`, 'hủy trước giờ học được hoàn 100%'],
@@ -216,7 +216,7 @@ export function HomePage() {
 
       <HowItWorks />
 
-      <section id="giu-tien" className="border-t border-line bg-white">
+      <section id="giu-tien" className="border-t border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <h2 className="max-w-2xl text-2xl font-bold">Tiền học phí của bạn luôn ở một trong ba chỗ</h2>
           <p className="mt-2 max-w-2xl text-ink-soft">Bạn xem được trạng thái này trên từng buổi học, từ lúc thanh toán tới lúc gia sư nhận tiền.</p>

@@ -220,13 +220,13 @@ export function PageLoader() {
       </div>
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="space-y-2 rounded-[var(--radius-md)] border border-line bg-white p-5">
+          <div key={i} className="space-y-2 rounded-[var(--radius-md)] border border-line bg-surface p-5">
             <Skeleton className="h-3.5 w-24" />
             <Skeleton className="h-7 w-32" />
           </div>
         ))}
       </div>
-      <div className="rounded-[var(--radius-md)] border border-line bg-white">
+      <div className="rounded-[var(--radius-md)] border border-line bg-surface">
         <div className="border-b border-line px-5 py-4">
           <Skeleton className="h-5 w-40" />
         </div>

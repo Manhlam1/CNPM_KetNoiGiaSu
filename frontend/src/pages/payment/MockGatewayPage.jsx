@@ -36,17 +36,17 @@ export function MockGatewayPage() {
 
   if (loading) return <PageLoader />;
   return (
-    <div className="min-h-screen bg-[#eef1f5] px-4 py-12">
+    <div className="min-h-screen bg-wash px-4 py-12">
       <div className="mx-auto max-w-md">
         <div className="mb-4 rounded-[var(--radius-sm)] border border-dashed border-warn/50 bg-warn-tint px-4 py-2 text-center text-sm text-warn">
           Cổng thanh toán giả lập dùng để demo. Không có tiền thật được chuyển.
         </div>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-white shadow-sm">
-          <div className="flex items-center gap-3 border-b border-line bg-ink px-5 py-4 text-white">
+        <div className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-sm">
+          <div className="flex items-center gap-3 border-b border-line bg-ink px-5 py-4 text-paper">
             <Landmark className="size-6" />
             <div>
               <div className="font-semibold">Cổng thanh toán thử nghiệm</div>
-              <div className="text-sm text-white/70">Mã giao dịch {txnRef}</div>
+              <div className="text-sm text-paper/70">Mã giao dịch {txnRef}</div>
             </div>
           </div>
           {error ? (

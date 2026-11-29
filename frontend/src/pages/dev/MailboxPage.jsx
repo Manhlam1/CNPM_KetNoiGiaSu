@@ -25,7 +25,7 @@ export function MailboxPage() {
         {data?.map((m) => {
           const code = m.body.match(/\b\d{6}\b/)?.[0];
           return (
-            <li key={m.id} className="rounded-[var(--radius-md)] border border-line bg-white p-4">
+            <li key={m.id} className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-semibold">{m.subject}</span>
                 <span className="text-sm text-muted">{dateTime(m.createdAt)}</span>

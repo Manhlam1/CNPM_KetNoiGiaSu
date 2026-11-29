@@ -29,7 +29,7 @@ function Chip({ on, onClick, children }) {
       aria-pressed={on}
       className={cx(
         'rounded-full border px-3 py-1 text-sm transition-colors',
-        on ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-white text-ink-soft hover:border-ink-soft/40',
+        on ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-surface text-ink-soft hover:border-ink-soft/40',
       )}
     >
       {children}
@@ -144,7 +144,7 @@ export function TutorProfilePage() {
         }
       />
 
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-line bg-white px-5 py-4">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface px-5 py-4">
         <StatusBadge map={TUTOR_STATUS} value={p.status} />
         <span className="text-ink-soft">
           {p.status === 'DRAFT' && 'Hoàn thiện các mục bên dưới rồi bấm “Gửi duyệt”.'}
@@ -288,7 +288,7 @@ export function TutorProfilePage() {
                 type="file"
                 accept="image/*,application/pdf"
                 onChange={(e) => setCert({ ...cert, file: e.target.files?.[0] || null })}
-                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm"
+                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-sm"
                 aria-label="File chứng chỉ"
               />
               <Button type="button" variant="secondary" onClick={upload} loading={uploading}>

@@ -25,7 +25,7 @@ function StatStrip({ items }) {
       )}
     >
       {items.map((it) => (
-        <div key={it.label} className="bg-white p-5">
+        <div key={it.label} className="bg-surface p-5">
           <Stat {...it} />
         </div>
       ))}
@@ -222,13 +222,13 @@ function TutorDashboard({ user }) {
       <div className="mb-6 grid gap-6 lg:grid-cols-[1fr_280px]">
         {wallet.data && (
           <div className="grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-3">
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Số dư rút được" value={money(wallet.data.balance)} />
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="TutorHub đang giữ" value={money(wallet.data.heldInEscrow)} sub="Về ví khi học viên xác nhận" />
             </div>
-            <div className="bg-white p-5">
+            <div className="bg-surface p-5">
               <Stat label="Tổng đã nhận" value={money(wallet.data.totalEarned)} />
             </div>
           </div>

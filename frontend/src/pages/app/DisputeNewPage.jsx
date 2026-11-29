@@ -57,7 +57,7 @@ export function DisputeNewPage() {
                     key={k}
                     className={cx(
                       'cursor-pointer rounded-[var(--radius-sm)] border px-3 py-2.5',
-                      form.category === k ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-white',
+                      form.category === k ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-surface',
                     )}
                   >
                     <input
@@ -90,7 +90,7 @@ export function DisputeNewPage() {
                 multiple
                 accept="image/*,application/pdf"
                 onChange={(e) => setForm({ ...form, files: Array.from(e.target.files || []).slice(0, 3) })}
-                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-white file:px-3 file:py-1.5"
+                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-surface file:px-3 file:py-1.5"
               />
             </Field>
             <div className="flex gap-2">

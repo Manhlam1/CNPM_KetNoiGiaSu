@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, Menu, UserRound, Wallet, CreditCard, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Moon, Sun, UserRound, Wallet, CreditCard, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../context/RealtimeContext';
 import { ROLE } from '../../utils/labels';
@@ -16,10 +16,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import { useTheme } from '../../context/ThemeContext';
 
 /** Khung sau đăng nhập: thanh bên theo vai trò + nội dung */
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const theme = useTheme();
   const { counts } = useRealtime();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -50,7 +52,7 @@ export function AppLayout() {
           >
             <Icon className="size-[18px] shrink-0" aria-hidden />
             <span className="flex-1">{it.label}</span>
-            {n > 0 && <span className="tabular rounded-full bg-redpen px-1.5 text-xs font-semibold text-white">{n > 99 ? '99+' : n}</span>}
+            {n > 0 && <span className="tabular rounded-full bg-redpen px-1.5 text-xs font-semibold text-on-accent">{n > 99 ? '99+' : n}</span>}
           </NavLink>
         );
       })}
@@ -59,7 +61,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-wash/60">
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-white px-4">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
         <button className="rounded p-1.5 text-ink-soft hover:bg-wash lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">
           <Menu className="size-5" />
         </button>
@@ -102,6 +104,9 @@ export function AppLayout() {
                   </Link>
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem onSelect={(e) => (e.preventDefault(), theme.toggle())}>
+                {theme.theme === 'dark' ? <Sun /> : <Moon />} {theme.theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={doLogout}>
                 <LogOut /> Đăng xuất
@@ -111,12 +116,12 @@ export function AppLayout() {
         </div>
       </header>
       <div className="flex">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line bg-white lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line bg-surface lg:block">
           {sidebar}
         </aside>
         {open && (
           <div className="fixed inset-0 z-50 bg-ink/40 lg:hidden" onClick={() => setOpen(false)}>
-            <aside className="h-full w-72 overflow-y-auto bg-white" onClick={(e) => e.stopPropagation()}>
+            <aside className="h-full w-72 overflow-y-auto bg-surface" onClick={(e) => e.stopPropagation()}>
               <div className="flex h-14 items-center justify-between border-b border-line px-4">
                 <Logo to="/" />
                 <button onClick={() => setOpen(false)} aria-label="Đóng menu" className="rounded p-1.5 hover:bg-wash">

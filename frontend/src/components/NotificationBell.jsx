@@ -15,7 +15,7 @@ export function NotificationBell() {
       >
         <Bell className="size-5" />
         {n > 0 && (
-          <span className="tabular absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-redpen px-1 text-[11px] font-semibold text-white">
+          <span className="tabular absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-redpen px-1 text-[11px] font-semibold text-on-accent">
             {n > 99 ? '99+' : n}
           </span>
         )}

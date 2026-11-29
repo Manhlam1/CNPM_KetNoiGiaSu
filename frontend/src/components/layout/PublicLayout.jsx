@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
 import { Avatar, Button, PageLoader, cx } from '../ui';
+import { ThemeToggle } from '../ThemeToggle';
 
 const navCls = ({ isActive }) => cx('rounded px-3 py-2 text-[15px]', isActive ? 'font-semibold text-violet' : 'text-ink-soft hover:text-ink');
 
@@ -22,6 +23,7 @@ export function PublicLayout() {
             </a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             {user ? (
               <Link to="/app" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-wash">
                 <Avatar name={user.fullName} url={user.avatarUrl} size={32} />
@@ -52,7 +54,7 @@ export function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <footer className="border-t border-line bg-white">
+      <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
           <span>TutorHub — đồ án môn Nhập môn Công nghệ phần mềm, HUST</span>
           <span>Học phí được TutorHub giữ cho tới khi buổi học hoàn tất.</span>
