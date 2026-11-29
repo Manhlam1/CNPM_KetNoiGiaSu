@@ -8,8 +8,9 @@
 //  không phải sửa. Trang mới có thể import thẳng shadcn, ví dụ:
 //    import { Button } from '@/components/ui/button';
 // ============================================================
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDown, Search } from 'lucide-react';
 import { initials, money } from '../utils/format';
 import { cn } from '@/lib/utils';
 import { Button as UIButton } from './ui/button';
@@ -234,19 +235,45 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   );
 }
 
-export function Pagination({ page, totalPages, onChange }) {
-  if (!totalPages || totalPages <= 1) return null;
+/** Phân trang. Truyền thêm pageSize + onPageSizeChange để hiện ô chọn "10 / 20 / 50 dòng". */
+export function Pagination({ page, totalPages, onChange, pageSize, onPageSizeChange, sizes = [10, 20, 50] }) {
+  const showNav = totalPages && totalPages > 1;
+  if (!showNav && !onPageSizeChange) return null;
   return (
-    <nav className="mt-4 flex items-center justify-end gap-2 text-sm" aria-label="Phân trang">
-      <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước">
-        <ChevronLeft className="size-4" />
-      </Button>
-      <span className="tabular px-2 text-ink-soft">
-        Trang {page} / {totalPages}
-      </span>
-      <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => onChange(page + 1)} aria-label="Trang sau">
-        <ChevronRight className="size-4" />
-      </Button>
+    <nav className="mt-4 flex flex-wrap items-center justify-end gap-2 text-sm" aria-label="Phân trang">
+      {onPageSizeChange && (
+        <label className="mr-auto flex items-center gap-2 text-ink-soft">
+          Hiện
+          <NativeSelect value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} size="sm" className="w-20">
+            {sizes.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </NativeSelect>
+          dòng
+        </label>
+      )}
+      {showNav && (
+        <>
+          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước" title="Trang trước">
+            <ChevronLeft className="size-4" />
+          </Button>
+          <span className="tabular px-2 text-ink-soft">
+            Trang {page} / {totalPages}
+          </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => onChange(page + 1)}
+            aria-label="Trang sau"
+            title="Trang sau"
+          >
+            <ChevronRight className="size-4" />
+          </Button>
+        </>
+      )}
     </nav>
   );
 }
@@ -309,42 +336,128 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 
-/** Bảng dữ liệu đơn giản, cuộn ngang trên màn hình nhỏ */
-export function Table({ columns, rows, empty = 'Chưa có dữ liệu', rowKey = 'id', onRowClick }) {
+const collator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+const fold = (v) =>
+  String(v ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+
+/**
+ * Bảng dữ liệu, cuộn ngang trên màn hình nhỏ.
+ * - columns[i].sortable: bấm tiêu đề để sắp xếp (tăng → giảm → bỏ). Giá trị sắp xếp lấy từ
+ *   columns[i].sortValue(row) nếu có, không thì row[key]. Chỉ sắp xếp các dòng của trang đang xem.
+ * - searchable: hiện ô "Tìm nhanh" lọc các dòng đang xem (không dấu, không phân biệt hoa thường).
+ *   Mặc định tìm trên mọi giá trị của dòng; truyền searchText(row) để chỉ định.
+ */
+export function Table({ columns, rows, empty = 'Chưa có dữ liệu', rowKey = 'id', onRowClick, searchable, searchText, toolbar }) {
+  const [sort, setSort] = useState(null); // { key, dir: 1 | -1 }
+  const [q, setQ] = useState('');
+
+  const view = useMemo(() => {
+    let out = rows;
+    if (q.trim()) {
+      const needle = fold(q.trim());
+      const text =
+        searchText ||
+        ((r) =>
+          Object.values(r)
+            .map((v) => (v && typeof v === 'object' ? Object.values(v).join(' ') : v))
+            .join(' '));
+      out = out.filter((r) => fold(text(r)).includes(needle));
+    }
+    if (sort) {
+      const col = columns.find((c) => c.key === sort.key);
+      const get = col?.sortValue || ((r) => r[sort.key]);
+      out = [...out].sort((a, b) => {
+        const x = get(a);
+        const y = get(b);
+        if (x == null) return 1;
+        if (y == null) return -1;
+        const cmp = typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y));
+        return cmp * sort.dir;
+      });
+    }
+    return out;
+  }, [rows, q, sort, columns, searchText]);
+
+  const toggleSort = (key) => setSort((s) => (!s || s.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null));
+
   return (
-    <UITable className="text-[14.5px]">
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          {columns.map((c) => (
-            <TableHead key={c.key} className={cx('h-auto px-4 py-2.5 text-sm font-medium text-muted', c.className)}>
-              {c.title}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.length === 0 && (
+    <div>
+      {(searchable || toolbar) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+          {searchable && (
+            <div className="relative w-full max-w-xs">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <UIInput
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Tìm nhanh trong trang này…"
+                aria-label="Tìm nhanh trong bảng"
+                className="h-9 pl-9"
+              />
+            </div>
+          )}
+          {toolbar}
+        </div>
+      )}
+      <UITable className="text-[14.5px]">
+        <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={columns.length} className="px-4 py-8 text-center text-muted">
-              {empty}
-            </TableCell>
+            {columns.map((c) => {
+              const active = sort?.key === c.key;
+              const SortIcon = active ? (sort.dir === 1 ? ArrowUp : ArrowDown) : ArrowUpDown;
+              return (
+                <TableHead
+                  key={c.key}
+                  className={cx('h-auto px-4 py-2.5 text-sm font-medium text-muted', c.className)}
+                  aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
+                >
+                  {c.sortable ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(c.key)}
+                      className={cx('-mx-1 inline-flex items-center gap-1 rounded px-1 hover:text-ink', active && 'text-ink')}
+                    >
+                      {c.title}
+                      <SortIcon className={cx('size-3.5', !active && 'opacity-40')} aria-hidden />
+                    </button>
+                  ) : (
+                    c.title
+                  )}
+                </TableHead>
+              );
+            })}
           </TableRow>
-        )}
-        {rows.map((r) => (
-          <TableRow
-            key={r[rowKey]}
-            className={cx('border-line/70', onRowClick ? 'cursor-pointer hover:bg-wash' : 'hover:bg-transparent')}
-            onClick={onRowClick ? () => onRowClick(r) : undefined}
-          >
-            {columns.map((c) => (
-              <TableCell key={c.key} className={cx('px-4 py-3 whitespace-normal', c.className)}>
-                {c.render ? c.render(r) : r[c.key]}
+        </TableHeader>
+        <TableBody>
+          {view.length === 0 && (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={columns.length} className="px-4 py-10 text-center">
+                <p className="font-[family-name:var(--font-hand)] text-xl text-ink-soft">{q && rows.length ? 'Không có dòng nào khớp' : empty}</p>
               </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </UITable>
+            </TableRow>
+          )}
+          {view.map((r) => (
+            <TableRow
+              key={r[rowKey]}
+              className={cx('border-line/70', onRowClick ? 'cursor-pointer hover:bg-wash' : 'hover:bg-transparent')}
+              onClick={onRowClick ? () => onRowClick(r) : undefined}
+            >
+              {columns.map((c) => (
+                <TableCell key={c.key} className={cx('px-4 py-3 whitespace-normal', c.className)}>
+                  {c.render ? c.render(r) : r[c.key]}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </UITable>
+    </div>
   );
 }
 

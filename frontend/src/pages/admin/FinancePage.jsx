@@ -10,7 +10,7 @@ import { useAsync } from '../../utils/useAsync';
 /** Dòng tiền: ví giữ hộ, ví hoa hồng, kiểm tra bất biến, danh sách thanh toán */
 export function FinancePage() {
   const [f, setF] = useState({ status: '', escrowStatus: '', q: '', page: 1 });
-  const params = Object.fromEntries(Object.entries({ ...f, size: 15 }).filter(([, v]) => v !== ''));
+  const params = Object.fromEntries(Object.entries({ size: 15, ...f }).filter(([, v]) => v !== ''));
   const summary = useAsync(() => adminFinanceApi.summary(), []);
   const list = useAsync(() => adminFinanceApi.payments(params), [JSON.stringify(params)]);
   const inv = summary.data?.invariants;
@@ -76,8 +76,14 @@ export function FinancePage() {
           </Select>
         </div>
         <Table
+          searchable
           columns={[
-            { key: 'createdAt', title: 'Tạo lúc', render: (p) => <span className="tabular whitespace-nowrap">{dateTime(p.createdAt)}</span> },
+            {
+              key: 'createdAt',
+              title: 'Tạo lúc',
+              sortable: true,
+              render: (p) => <span className="tabular whitespace-nowrap">{dateTime(p.createdAt)}</span>,
+            },
             { key: 'txnRef', title: 'Mã giao dịch', render: (p) => <span className="tabular text-sm">{p.txnRef}</span> },
             {
               key: 'booking',
@@ -97,7 +103,7 @@ export function FinancePage() {
                 </span>
               ),
             },
-            { key: 'amount', title: 'Số tiền', render: (p) => <span className="tabular font-semibold">{money(p.amount)}</span> },
+            { key: 'amount', title: 'Số tiền', sortable: true, render: (p) => <span className="tabular font-semibold">{money(p.amount)}</span> },
             {
               key: 'commission',
               title: 'Hoa hồng',
@@ -110,7 +116,13 @@ export function FinancePage() {
           empty={list.loading ? 'Đang tải…' : 'Chưa có thanh toán'}
         />
         <div className="px-4 pb-4">
-          <Pagination page={f.page} totalPages={list.data?.totalPages} onChange={(page) => setF({ ...f, page })} />
+          <Pagination
+            page={f.page}
+            totalPages={list.data?.totalPages}
+            onChange={(page) => setF({ ...f, page })}
+            pageSize={params.size}
+            onPageSizeChange={(size) => setF({ ...f, size, page: 1 })}
+          />
         </div>
       </Panel>
     </>

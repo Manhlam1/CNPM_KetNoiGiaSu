@@ -6,14 +6,19 @@ import { useAsync } from '../../utils/useAsync';
 
 export function AuditLogsPage() {
   const [filter, setFilter] = useState({ action: '', page: 1 });
-  const params = Object.fromEntries(Object.entries({ ...filter, size: 20 }).filter(([, v]) => v !== ''));
+  const params = Object.fromEntries(Object.entries({ size: 20, ...filter }).filter(([, v]) => v !== ''));
   const { data, loading, error } = useAsync(() => adminAccountApi.auditLogs(params), [JSON.stringify(params)]);
   const { data: actions } = useAsync(() => adminAccountApi.auditActions(), []);
 
   const columns = [
-    { key: 'createdAt', title: 'Thời điểm', render: (r) => <span className="tabular whitespace-nowrap">{dateTime(r.createdAt)}</span> },
-    { key: 'actorEmail', title: 'Người thực hiện' },
-    { key: 'action', title: 'Thao tác', render: (r) => <code className="text-sm">{r.action}</code> },
+    {
+      key: 'createdAt',
+      title: 'Thời điểm',
+      sortable: true,
+      render: (r) => <span className="tabular whitespace-nowrap">{dateTime(r.createdAt)}</span>,
+    },
+    { key: 'actorEmail', title: 'Người thực hiện', sortable: true },
+    { key: 'action', title: 'Thao tác', sortable: true, render: (r) => <code className="text-sm">{r.action}</code> },
     {
       key: 'path',
       title: 'Đường dẫn',
@@ -49,9 +54,16 @@ export function AuditLogsPage() {
             {error.message}
           </Alert>
         )}
-        <Table columns={columns} rows={data?.items || []} empty={loading ? 'Đang tải…' : 'Chưa có thao tác nào'} />
+        <Table columns={columns} rows={data?.items || []} searchable empty={loading ? 'Đang tải…' : 'Chưa có thao tác nào'} />
         <div className="px-4 pb-4">
-          <Pagination page={filter.page} totalPages={data?.totalPages} onChange={(page) => setFilter({ ...filter, page })} />
+          <Pagination
+            page={filter.page}
+            totalPages={data?.totalPages}
+            onChange={(page) => setFilter({ ...filter, page })}
+            pageSize={params.size}
+            onPageSizeChange={(size) => setFilter({ ...filter, size, page: 1 })}
+            sizes={[20, 50, 100]}
+          />
         </div>
       </Panel>
     </>

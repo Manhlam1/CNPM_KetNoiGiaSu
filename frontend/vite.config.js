@@ -11,6 +11,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // "@/..." trỏ tới src/ — shadcn/ui dùng alias này
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  // Vitest: npm test (chạy một lần) / npm run test:watch
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    include: ['src/**/*.test.{js,jsx}'],
+    css: false,
+  },
   server: {
     port: 5173,
     host: true,

@@ -12,10 +12,11 @@ export function WithdrawalsPage() {
   const confirm = useConfirm();
   const [status, setStatus] = useState('PENDING');
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(15);
   const [reject, setReject] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(null);
-  const { data, loading, reload } = useAsync(() => adminFinanceApi.withdrawals({ status, page, size: 15 }), [status, page]);
+  const { data, loading, reload } = useAsync(() => adminFinanceApi.withdrawals({ status, page, size }), [status, page, size]);
 
   const approve = async (w) => {
     const ok = await confirm({
@@ -64,8 +65,9 @@ export function WithdrawalsPage() {
       />
       <Panel padded={false}>
         <Table
+          searchable
           columns={[
-            { key: 'createdAt', title: 'Ngày yêu cầu', render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
+            { key: 'createdAt', title: 'Ngày yêu cầu', sortable: true, render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
             {
               key: 'tutor',
               title: 'Gia sư',
@@ -76,7 +78,7 @@ export function WithdrawalsPage() {
                 </div>
               ),
             },
-            { key: 'amount', title: 'Số tiền', render: (w) => <span className="tabular font-semibold">{money(w.amount)}</span> },
+            { key: 'amount', title: 'Số tiền', sortable: true, render: (w) => <span className="tabular font-semibold">{money(w.amount)}</span> },
             {
               key: 'bank',
               title: 'Tài khoản',
@@ -112,7 +114,16 @@ export function WithdrawalsPage() {
           empty={loading ? 'Đang tải…' : 'Không có yêu cầu'}
         />
         <div className="px-4 pb-4">
-          <Pagination page={page} totalPages={data?.totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={data?.totalPages}
+            onChange={setPage}
+            pageSize={size}
+            onPageSizeChange={(n) => {
+              setSize(n);
+              setPage(1);
+            }}
+          />
         </div>
       </Panel>
       <Modal

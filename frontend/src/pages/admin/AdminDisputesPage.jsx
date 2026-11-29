@@ -10,7 +10,8 @@ export function AdminDisputesPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState('OPEN');
   const [page, setPage] = useState(1);
-  const { data, loading } = useAsync(() => disputeApi.adminList({ status, page, size: 15 }), [status, page]);
+  const [size, setSize] = useState(15);
+  const { data, loading } = useAsync(() => disputeApi.adminList({ status, page, size }), [status, page, size]);
   return (
     <>
       <PageHeader title="Tranh chấp" description="Học phí của các buổi đang tranh chấp bị đóng băng cho tới khi bạn quyết định." />
@@ -24,9 +25,16 @@ export function AdminDisputesPage() {
       />
       <Panel padded={false}>
         <Table
+          searchable
           onRowClick={(d) => navigate(`/app/admin/disputes/${d.id}`)}
           columns={[
-            { key: 'created', title: 'Mở lúc', render: (d) => <span className="tabular">{dateTime(d.createdAt)}</span> },
+            {
+              key: 'created',
+              title: 'Mở lúc',
+              sortable: true,
+              sortValue: (d) => d.createdAt,
+              render: (d) => <span className="tabular">{dateTime(d.createdAt)}</span>,
+            },
             { key: 'code', title: 'Buổi học', render: (d) => <span className="tabular font-medium">{d.bookingCode}</span> },
             { key: 'cat', title: 'Lý do', render: (d) => DISPUTE_CATEGORY[d.category] },
             {
@@ -38,7 +46,7 @@ export function AdminDisputesPage() {
                 </span>
               ),
             },
-            { key: 'amount', title: 'Học phí', render: (d) => <span className="tabular">{money(d.amount)}</span> },
+            { key: 'amount', title: 'Học phí', sortable: true, render: (d) => <span className="tabular">{money(d.amount)}</span> },
             { key: 'resp', title: 'Gia sư phản hồi', render: (d) => (d.hasTutorResponse ? 'Đã phản hồi' : '—') },
             { key: 'status', title: 'Trạng thái', render: (d) => <StatusBadge map={DISPUTE_STATUS} value={d.status} /> },
           ]}
@@ -46,7 +54,16 @@ export function AdminDisputesPage() {
           empty={loading ? 'Đang tải…' : 'Không có khiếu nại'}
         />
         <div className="px-4 pb-4">
-          <Pagination page={page} totalPages={data?.totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={data?.totalPages}
+            onChange={setPage}
+            pageSize={size}
+            onPageSizeChange={(n) => {
+              setSize(n);
+              setPage(1);
+            }}
+          />
         </div>
       </Panel>
     </>
