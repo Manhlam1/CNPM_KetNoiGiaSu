@@ -335,7 +335,7 @@ export function Avatar({ name, url, size = 40, className }) {
   const style = { width: size, height: size, fontSize: Math.round(size * 0.38) };
   return (
     <UIAvatar style={style} className={cx('shrink-0', className)}>
-      {url && <AvatarImage src={url} alt={name} className="object-cover" />}
+      {url && <AvatarImage src={url} alt={name} loading="lazy" decoding="async" className="object-cover" />}
       <AvatarFallback className="bg-violet-tint font-semibold text-violet" style={{ fontSize: style.fontSize }}>
         {initials(name)}
       </AvatarFallback>
