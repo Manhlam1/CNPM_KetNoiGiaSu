@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Menu, Moon, Sun, UserRound, Wallet, CreditCard, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../context/RealtimeContext';
-import { ROLE } from '../../utils/labels';
 import { Logo } from '../Logo';
 import { Avatar, PageLoader, cx } from '../ui';
 import { NAV } from './navigation';
@@ -17,11 +16,14 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { useTheme } from '../../context/ThemeContext';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../LanguageSwitcher';
 
 /** Khung sau đăng nhập: thanh bên theo vai trò + nội dung */
 export function AppLayout() {
   const { user, logout } = useAuth();
   const theme = useTheme();
+  const { t } = useTranslation();
   const { counts } = useRealtime();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -33,7 +35,7 @@ export function AppLayout() {
   };
 
   const sidebar = (
-    <nav className="flex flex-col gap-0.5 p-3" aria-label="Menu chính">
+    <nav className="flex flex-col gap-0.5 p-3" aria-label={t('common.mainMenu')}>
       {items.map((it) => {
         const Icon = it.icon;
         const n = it.badge ? counts[it.badge] : 0;
@@ -51,7 +53,7 @@ export function AppLayout() {
             }
           >
             <Icon className="size-[18px] shrink-0" aria-hidden />
-            <span className="flex-1">{it.label}</span>
+            <span className="flex-1">{t(it.label)}</span>
             {n > 0 && <span className="tabular rounded-full bg-redpen px-1.5 text-xs font-semibold text-on-accent">{n > 99 ? '99+' : n}</span>}
           </NavLink>
         );
@@ -62,11 +64,12 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-wash/60">
       <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
-        <button className="rounded p-1.5 text-ink-soft hover:bg-wash lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">
+        <button className="rounded p-1.5 text-ink-soft hover:bg-wash lg:hidden" onClick={() => setOpen(true)} aria-label={t('common.openMenu')}>
           <Menu className="size-5" />
         </button>
         <Logo to="/" />
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher className="max-sm:hidden" />
           <NotificationBell />
           {/* Menu tài khoản: bấm avatar để mở */}
           <DropdownMenu>
@@ -74,10 +77,10 @@ export function AppLayout() {
               <Avatar name={user?.fullName} url={user?.avatarUrl} size={32} />
               <div className="hidden leading-tight sm:block">
                 <div className="text-sm font-medium">{user?.fullName}</div>
-                <div className="text-xs text-muted">{ROLE[user?.role]}</div>
+                <div className="text-xs text-muted">{t(`role.${user?.role}`)}</div>
               </div>
               <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden />
-              <span className="sr-only">Mở menu tài khoản</span>
+              <span className="sr-only">{t('common.accountMenu')}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel className="font-normal">
@@ -87,29 +90,29 @@ export function AppLayout() {
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link to="/app/profile">
-                  <UserRound /> Hồ sơ cá nhân
+                  <UserRound /> {t('common.profile')}
                 </Link>
               </DropdownMenuItem>
               {user?.role === 'TUTOR' && (
                 <DropdownMenuItem asChild>
                   <Link to="/app/wallet">
-                    <Wallet /> Ví của tôi
+                    <Wallet /> {t('common.myWallet')}
                   </Link>
                 </DropdownMenuItem>
               )}
               {user?.role === 'STUDENT' && (
                 <DropdownMenuItem asChild>
                   <Link to="/app/payments">
-                    <CreditCard /> Lịch sử thanh toán
+                    <CreditCard /> {t('common.paymentHistory')}
                   </Link>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={(e) => (e.preventDefault(), theme.toggle())}>
-                {theme.theme === 'dark' ? <Sun /> : <Moon />} {theme.theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}
+                {theme.theme === 'dark' ? <Sun /> : <Moon />} {theme.theme === 'dark' ? t('common.themeLightShort') : t('common.themeDarkShort')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={doLogout}>
-                <LogOut /> Đăng xuất
+                <LogOut /> {t('common.logout')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -124,7 +127,7 @@ export function AppLayout() {
             <aside className="h-full w-72 overflow-y-auto bg-surface" onClick={(e) => e.stopPropagation()}>
               <div className="flex h-14 items-center justify-between border-b border-line px-4">
                 <Logo to="/" />
-                <button onClick={() => setOpen(false)} aria-label="Đóng menu" className="rounded p-1.5 hover:bg-wash">
+                <button onClick={() => setOpen(false)} aria-label={t('common.closeMenu')} className="rounded p-1.5 hover:bg-wash">
                   <X className="size-5" />
                 </button>
               </div>

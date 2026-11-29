@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, MessagesSquare, CalendarCheck, BadgeCheck, ArrowRight } from 'lucide-react';
 import { publicApi } from '../../api/accountApi';
@@ -15,12 +16,13 @@ const EXAMPLE_FEE = 300000;
 
 /** Phiếu minh họa đường đi của tiền: đây là thứ đặc trưng nhất của TutorHub */
 function EscrowSlip({ commission }) {
+  const { t } = useTranslation();
   const fee = Math.round((EXAMPLE_FEE * commission) / 100);
   const steps = [
-    { title: `Bạn trả ${money(EXAMPLE_FEE)}`, note: 'TutorHub giữ hộ, gia sư chưa nhận' },
-    { title: 'Buổi học diễn ra', note: 'Thứ Ba, 19:00–21:00' },
-    { title: 'Bạn bấm “Xác nhận hoàn tất”', note: 'Có vấn đề thì mở khiếu nại, tiền được đóng băng' },
-    { title: `Gia sư nhận ${money(EXAMPLE_FEE - fee)}`, note: `Đã trừ ${commission}% phí nền tảng (${money(fee)})` },
+    { title: t('home.slipPay', { amount: money(EXAMPLE_FEE) }), note: t('home.slipPayNote') },
+    { title: t('home.slipLesson'), note: t('home.slipLessonNote') },
+    { title: t('home.slipConfirm'), note: t('home.slipConfirmNote') },
+    { title: t('home.slipTutor', { amount: money(EXAMPLE_FEE - fee) }), note: t('home.slipTutorNote', { percent: commission, fee: money(fee) }) },
   ];
   return (
     <div className="relative mx-auto w-full max-w-sm rotate-[1.5deg] rounded-b-[var(--radius-md)] bg-surface px-6 pb-6 pt-7 shadow-[0_18px_40px_-18px_rgba(27,35,51,0.35)]">
@@ -30,7 +32,7 @@ function EscrowSlip({ commission }) {
         style={{ background: 'radial-gradient(circle at 8px -2px, transparent 7px, var(--color-surface) 7.5px) 0 0 / 16px 12px repeat-x' }}
       />
       <div className="flex items-baseline justify-between">
-        <span className="font-semibold">Phiếu học phí</span>
+        <span className="font-semibold">{t('home.slipTitle')}</span>
         <span className="tabular text-sm text-muted">BK-000128</span>
       </div>
       <ol className="mt-5 flex flex-col">
@@ -50,9 +52,9 @@ function EscrowSlip({ commission }) {
         ))}
       </ol>
       <div className="mt-5 flex items-center justify-between border-t border-dashed border-line pt-4">
-        <span className="text-sm text-ink-soft">Trạng thái tiền</span>
+        <span className="text-sm text-ink-soft">{t('home.slipStatus')}</span>
         <span className="rotate-[-6deg] rounded border-2 border-redpen px-2 py-0.5 font-[family-name:var(--font-hand)] text-xl text-redpen">
-          Đã giải ngân
+          {t('home.slipStamp')}
         </span>
       </div>
     </div>
@@ -60,29 +62,30 @@ function EscrowSlip({ commission }) {
 }
 
 const STEPS = [
-  { icon: Search, title: 'Tìm và hỏi trước', note: 'Lọc theo môn, khu vực, học phí. Nhắn tin hỏi gia sư trước khi đặt, không mất phí.' },
-  { icon: CalendarCheck, title: 'Chọn giờ, thanh toán', note: 'Chọn một khung giờ trống trong lịch của gia sư. Học phí được TutorHub giữ hộ.' },
-  { icon: BadgeCheck, title: 'Học xong, bạn xác nhận', note: 'Bấm "Xác nhận hoàn tất" thì gia sư mới nhận tiền. Có vấn đề thì mở khiếu nại.' },
+  { icon: Search, key: 'step1' },
+  { icon: CalendarCheck, key: 'step2' },
+  { icon: BadgeCheck, key: 'step3' },
 ];
 
 /** Ba bước, đánh số bằng nét bút đỏ viết tay */
 function HowItWorks() {
+  const { t } = useTranslation();
   return (
     <section className="mx-auto max-w-6xl px-4 py-14">
-      <h2 className="text-2xl font-bold">Học với TutorHub trong ba bước</h2>
+      <h2 className="text-2xl font-bold">{t('home.stepsTitle')}</h2>
       <ol className="mt-8 grid gap-8 md:grid-cols-3">
         {STEPS.map((st, i) => {
           const Icon = st.icon;
           return (
-            <li key={st.title} className="relative">
+            <li key={st.key} className="relative">
               <span aria-hidden className="font-[family-name:var(--font-hand)] text-5xl leading-none text-redpen">
                 {i + 1}.
               </span>
               {i < STEPS.length - 1 && <ArrowRight aria-hidden className="absolute right-2 top-3 hidden size-6 text-line md:block" />}
               <h3 className="mt-3 flex items-center gap-2 text-lg font-semibold">
-                <Icon className="size-5 text-violet" aria-hidden /> {st.title}
+                <Icon className="size-5 text-violet" aria-hidden /> {t(`home.${st.key}`)}
               </h3>
-              <p className="mt-1 text-ink-soft">{st.note}</p>
+              <p className="mt-1 text-ink-soft">{t(`home.${st.key}Note`)}</p>
             </li>
           );
         })}
@@ -93,11 +96,14 @@ function HowItWorks() {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data: meta } = useMeta();
   const { data: policies } = useAsync(() => publicApi.policies(), []);
   const { data: featured } = useAsync(() => tutorApi.search({ sort: 'rating', size: 8 }), []);
   const [form, setForm] = useState({ subjectId: '', city: '', maxPrice: '' });
   const commission = policies?.commissionPercent ?? 10;
+  const refundH = policies?.fullRefundHours ?? 24;
+  const releaseH = policies?.autoReleaseHours ?? 48;
 
   const submit = (e) => {
     e.preventDefault();
@@ -110,18 +116,15 @@ export function HomePage() {
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
-            <h1 className="text-[38px] font-bold leading-[1.12] sm:text-[48px]">Tìm gia sư hợp với bạn. Học xong, gia sư mới nhận tiền.</h1>
-            <p className="mt-5 max-w-xl text-lg text-ink-soft">
-              Lọc theo môn, khu vực và mức giá, xem hồ sơ cùng đánh giá của học viên trước. Học phí được TutorHub giữ cho tới khi bạn xác nhận buổi
-              học đã diễn ra.
-            </p>
+            <h1 className="text-[38px] font-bold leading-[1.12] sm:text-[48px]">{t('home.heroTitle')}</h1>
+            <p className="mt-5 max-w-xl text-lg text-ink-soft">{t('home.heroBody')}</p>
             <form
               onSubmit={submit}
               className="oly-paper mt-8 grid gap-3 rounded-[var(--radius-md)] border border-line p-5 pl-16 sm:grid-cols-3 sm:items-end"
             >
-              <Field label="Môn học" htmlFor="h-subject">
+              <Field label={t('home.subject')} htmlFor="h-subject">
                 <Select id="h-subject" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
-                  <option value="">Tất cả</option>
+                  <option value="">{t('common.all')}</option>
                   {meta?.subjects.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -129,9 +132,9 @@ export function HomePage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Thành phố" htmlFor="h-city">
+              <Field label={t('home.city')} htmlFor="h-city">
                 <Select id="h-city" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
-                  <option value="">Tất cả</option>
+                  <option value="">{t('common.all')}</option>
                   {meta?.cities.map((c) => (
                     <option key={c.name} value={c.name}>
                       {c.name}
@@ -139,25 +142,25 @@ export function HomePage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Học phí mỗi giờ" htmlFor="h-price">
+              <Field label={t('home.price')} htmlFor="h-price">
                 <Select id="h-price" value={form.maxPrice} onChange={(e) => setForm({ ...form, maxPrice: e.target.value })}>
-                  <option value="">Không giới hạn</option>
+                  <option value="">{t('home.noLimit')}</option>
                   {PRICE_CAPS.map((p) => (
                     <option key={p} value={p}>
-                      Tới {money(p)}
+                      {t('home.upTo', { amount: money(p) })}
                     </option>
                   ))}
                 </Select>
               </Field>
               <div className="sm:col-span-3">
                 <Button type="submit" size="md">
-                  <Search className="size-4" /> Tìm gia sư
+                  <Search className="size-4" /> {t('common.findTutor')}
                 </Button>
               </div>
             </form>
             {meta && (
               <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-muted">Hay được tìm:</span>
+                <span className="text-muted">{t('home.popular')}</span>
                 {meta.subjects
                   .filter((s) => ['Toán', 'Tiếng Anh', 'IELTS', 'Vật lý', 'Lập trình Python'].includes(s.name))
                   .map((s) => (
@@ -180,9 +183,9 @@ export function HomePage() {
       <section className="border-b border-line bg-surface">
         <dl className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:grid-cols-3">
           {[
-            [`${policies?.fullRefundHours ?? 24} giờ`, 'hủy trước giờ học được hoàn 100%'],
-            [`${policies?.autoReleaseHours ?? 48} giờ`, 'để bạn khiếu nại trước khi tiền tới gia sư'],
-            [`${commission}%`, 'phí nền tảng, trừ vào phần gia sư nhận'],
+            [t('common.hours', { count: refundH }), t('home.fact1')],
+            [t('common.hours', { count: releaseH }), t('home.fact2')],
+            [`${commission}%`, t('home.fact3')],
           ].map(([v, l]) => (
             <div key={l} className="flex items-baseline gap-3">
               <dt className="tabular shrink-0 text-2xl font-bold text-violet">{v}</dt>
@@ -196,11 +199,11 @@ export function HomePage() {
         <section className="mx-auto max-w-6xl px-4 pt-14">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold">Gia sư được học viên chấm điểm cao</h2>
-              <p className="mt-1 text-ink-soft">Điểm bút đỏ là điểm trung bình học viên chấm sau mỗi buổi học.</p>
+              <h2 className="text-2xl font-bold">{t('home.featuredTitle')}</h2>
+              <p className="mt-1 text-ink-soft">{t('home.featuredBody')}</p>
             </div>
             <Link to="/tutors" className="inline-flex items-center gap-1 font-medium text-violet hover:underline">
-              Xem tất cả gia sư <ArrowRight className="size-4" />
+              {t('home.seeAll')} <ArrowRight className="size-4" />
             </Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -218,28 +221,20 @@ export function HomePage() {
 
       <section id="giu-tien" className="border-t border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <h2 className="max-w-2xl text-2xl font-bold">Tiền học phí của bạn luôn ở một trong ba chỗ</h2>
-          <p className="mt-2 max-w-2xl text-ink-soft">Bạn xem được trạng thái này trên từng buổi học, từ lúc thanh toán tới lúc gia sư nhận tiền.</p>
+          <h2 className="max-w-2xl text-2xl font-bold">{t('home.escrowTitle')}</h2>
+          <p className="mt-2 max-w-2xl text-ink-soft">{t('home.escrowBody')}</p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-violet p-5 shadow-none">
-              <h3 className="text-lg font-semibold text-violet">TutorHub đang giữ</h3>
-              <p className="mt-1 text-ink-soft">
-                Từ lúc bạn thanh toán tới khi buổi học xong. Hủy trước giờ học ít nhất {policies?.fullRefundHours ?? 24} giờ thì được hoàn đủ 100%.
-              </p>
+              <h3 className="text-lg font-semibold text-violet">{t('home.heldTitle')}</h3>
+              <p className="mt-1 text-ink-soft">{t('home.heldBody', { hours: refundH })}</p>
             </Card>
             <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-ok p-5 shadow-none">
-              <h3 className="text-lg font-semibold text-ok">Đã chuyển cho gia sư</h3>
-              <p className="mt-1 text-ink-soft">
-                Khi bạn bấm xác nhận hoàn tất, hoặc sau {policies?.autoReleaseHours ?? 48} giờ kể từ khi buổi học kết thúc mà bạn không khiếu nại. Gia
-                sư nhận học phí trừ {commission}% phí nền tảng.
-              </p>
+              <h3 className="text-lg font-semibold text-ok">{t('home.releasedTitle')}</h3>
+              <p className="mt-1 text-ink-soft">{t('home.releasedBody', { hours: releaseH, percent: commission })}</p>
             </Card>
             <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-redpen p-5 shadow-none">
-              <h3 className="text-lg font-semibold text-redpen">Đóng băng hoặc hoàn lại cho bạn</h3>
-              <p className="mt-1 text-ink-soft">
-                Buổi học có vấn đề, bạn mở khiếu nại trong {policies?.autoReleaseHours ?? 48} giờ. Tiền bị đóng băng, quản trị viên xem tin nhắn và
-                bằng chứng rồi quyết định giải ngân hay hoàn tiền.
-              </p>
+              <h3 className="text-lg font-semibold text-redpen">{t('home.frozenTitle')}</h3>
+              <p className="mt-1 text-ink-soft">{t('home.frozenBody', { hours: releaseH })}</p>
             </Card>
           </div>
         </div>
@@ -249,17 +244,15 @@ export function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="oly-paper grid items-center gap-6 rounded-[var(--radius-md)] border border-line px-6 py-10 pl-16 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="font-[family-name:var(--font-hand)] text-3xl leading-tight text-ink sm:text-4xl">Bạn dạy giỏi? Mở lớp trên TutorHub.</p>
-            <p className="mt-2 max-w-xl text-ink-soft">
-              Tự đặt học phí và lịch trống. Học viên thanh toán trước nên bạn không lo bị "bùng" tiền, dạy xong là tiền về ví.
-            </p>
+            <p className="font-[family-name:var(--font-hand)] text-3xl leading-tight text-ink sm:text-4xl">{t('home.ctaTitle')}</p>
+            <p className="mt-2 max-w-xl text-ink-soft">{t('home.ctaBody')}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button to="/register" size="lg">
-              Đăng ký làm gia sư
+              {t('home.ctaTutor')}
             </Button>
             <Button to="/tutors" size="lg" variant="secondary">
-              Tìm gia sư
+              {t('common.findTutor')}
             </Button>
           </div>
         </div>

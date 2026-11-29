@@ -1,7 +1,6 @@
 import { useRef } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera } from 'lucide-react';
+import { useAppForm } from '../../lib/useAppForm';
 import { profileApi } from '../../api/accountApi';
 import { Avatar, Button, Field, Input, PageHeader, Panel, Badge } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -14,16 +13,8 @@ export function ProfilePage() {
   const { user, setUser } = useAuth();
   const toast = useToast();
   const fileRef = useRef(null);
-  const infoForm = useForm({
-    resolver: zodResolver(profileSchema),
-    mode: 'onTouched',
-    defaultValues: { fullName: user.fullName, phone: user.phone || '' },
-  });
-  const pwForm = useForm({
-    resolver: zodResolver(changePasswordSchema),
-    mode: 'onTouched',
-    defaultValues: { oldPassword: '', newPassword: '', confirm: '' },
-  });
+  const infoForm = useAppForm(profileSchema, { defaultValues: { fullName: user.fullName, phone: user.phone || '' } });
+  const pwForm = useAppForm(changePasswordSchema, { defaultValues: { oldPassword: '', newPassword: '', confirm: '' } });
   const ie = infoForm.formState.errors;
   const pe = pwForm.formState.errors;
 

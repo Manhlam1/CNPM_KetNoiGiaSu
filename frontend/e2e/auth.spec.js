@@ -41,3 +41,15 @@ test('đổi giao diện tối và nhớ sau khi tải lại', async ({ page }) 
   await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
+
+test('đổi sang tiếng Anh: trang chủ, menu và lỗi form đều đổi theo', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Switch to English/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Find the right tutor/);
+  await page.getByRole('link', { name: 'Log in' }).click();
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page.getByText('Enter your email')).toBeVisible();
+  await page.getByRole('button', { name: /Chuyển sang tiếng Việt/ }).click();
+  await expect(page.getByText('Nhập email')).toBeVisible();
+});

@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ConfirmProvider } from './context/ConfirmContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { TooltipProvider } from './components/ui/tooltip';
+import './i18n';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(

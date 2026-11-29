@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { walletApi } from '../../api/paymentApi';
+import { useAppForm } from '../../lib/useAppForm';
 import { Alert, Button, Field, Input, Modal, PageHeader, Pagination, Panel, Stat, StatusBadge, Table, Tabs } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
 import { dateTime, money } from '../../utils/format';
@@ -156,7 +155,7 @@ function WithdrawForm({ balance, onSubmit }) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { amount: '', bankName: '', bankAccount: '', accountHolder: '' } });
+  } = useAppForm(schema, { defaultValues: { amount: '', bankName: '', bankAccount: '', accountHolder: '' } });
   const acc = register('bankAccount');
   const holder = register('accountHolder');
 

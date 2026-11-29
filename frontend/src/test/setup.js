@@ -30,3 +30,7 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.releasePointerCapture = () => {};
   Element.prototype.scrollIntoView = () => {};
 }
+
+// Kiểm thử chạy bằng tiếng Việt bất kể ngôn ngữ của máy
+import i18n from '../i18n';
+await i18n.changeLanguage('vi');
