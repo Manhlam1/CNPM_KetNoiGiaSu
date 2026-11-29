@@ -1,3 +1,4 @@
+// @ts-check
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PageLoader } from './ui';
@@ -9,7 +10,10 @@ const FullPageLoader = () => (
   </div>
 );
 
-/** Bọc route cần đăng nhập; roles = danh sách vai trò được vào */
+/**
+ * Bọc route cần đăng nhập; roles = danh sách vai trò được vào
+ * @param {{ roles?: import('../context/AuthContext').Role[], children: import('react').ReactNode }} props
+ */
 export function RequireAuth({ roles, children }) {
   const { user, initializing } = useAuth();
   const location = useLocation();
@@ -20,6 +24,7 @@ export function RequireAuth({ roles, children }) {
 }
 
 /** Chỉ nhận đường dẫn nội bộ cho ?next= (chặn chuyển hướng ra trang ngoài kiểu ?next=//evil.com) */
+/** @param {string | null | undefined} v @returns {string} */
 export const safeNext = (v) => (v && v.startsWith('/') && !v.startsWith('//') ? v : '/app');
 
 /**
@@ -27,6 +32,7 @@ export const safeNext = (v) => (v && v.startsWith('/') && !v.startsWith('//') ? 
  * Cần tôn trọng ?next= vì ngay khi đăng nhập xong, user có giá trị và component này
  * render lại trước khi trang đăng nhập kịp tự chuyển hướng.
  */
+/** @param {{ children: import('react').ReactNode }} props */
 export function GuestOnly({ children }) {
   const { user, initializing } = useAuth();
   const location = useLocation();

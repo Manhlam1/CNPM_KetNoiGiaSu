@@ -1,11 +1,26 @@
+// @ts-check
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authStore, http, setUnauthorizedHandler } from '../api/client';
 
-const AuthCtx = createContext(null);
+/**
+ * @typedef {'STUDENT' | 'TUTOR' | 'ADMIN'} Role
+ * @typedef {{ id: number, email: string, fullName: string, role: Role, phone?: string | null, avatarUrl?: string | null, status?: string, createdAt?: string }} User
+ * @typedef {{
+ *   user: User | null,
+ *   initializing: boolean,
+ *   signIn: (result: { token: string, user: User }) => void,
+ *   logout: () => void,
+ *   refreshMe: () => Promise<User>,
+ *   setUser: (u: User | null) => void,
+ * }} AuthContextValue
+ */
+
+const AuthCtx = createContext(/** @type {AuthContextValue | null} */ (null));
 
 /** Trạng thái đăng nhập toàn ứng dụng */
+/** @param {{ children: import('react').ReactNode }} props */
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => authStore.get()?.user || null);
+  const [user, setUser] = useState(/** @returns {User | null} */ () => /** @type {any} */ (authStore.get()?.user) || null);
   const [initializing, setInitializing] = useState(true);
 
   const logout = useCallback(() => {
@@ -14,10 +29,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   /** Lưu kết quả đăng nhập { token, user } */
-  const signIn = useCallback((result) => {
-    authStore.set(result);
-    setUser(result.user);
-  }, []);
+  const signIn = useCallback(
+    /** @param {{ token: string, user: User }} result */ (result) => {
+      authStore.set(result);
+      setUser(result.user);
+    },
+    [],
+  );
 
   const refreshMe = useCallback(async () => {
     const me = await http.get('/me');
@@ -41,4 +59,9 @@ export function AuthProvider({ children }) {
   return <AuthCtx.Provider value={{ user, initializing, signIn, logout, refreshMe, setUser }}>{children}</AuthCtx.Provider>;
 }
 
-export const useAuth = () => useContext(AuthCtx);
+/** @returns {AuthContextValue} */
+export const useAuth = () => {
+  const ctx = useContext(AuthCtx);
+  if (!ctx) throw new Error('useAuth phải nằm trong AuthProvider');
+  return ctx;
+};

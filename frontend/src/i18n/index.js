@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 //  Đa ngôn ngữ (react-i18next). Tiếng Việt là mặc định và là ngôn ngữ dự phòng.
 //  Đã dịch: khung trang (menu, thanh trên, chân trang), trang chủ, đăng nhập,
@@ -26,6 +27,7 @@ i18n
     returnNull: false,
   });
 
+/** @param {string | undefined} lng */
 const syncHtmlLang = (lng) => document.documentElement.setAttribute('lang', (lng || 'vi').slice(0, 2));
 syncHtmlLang(i18n.resolvedLanguage);
 i18n.on('languageChanged', syncHtmlLang);
