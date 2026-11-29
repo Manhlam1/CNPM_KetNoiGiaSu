@@ -1,0 +1,140 @@
+# Kiểm tra tự động mỗi lần push / mở pull request:
+#   backend  : kiểm tra kiểu TypeScript, unit test, integration test với MySQL thật
+#   frontend : ESLint, Prettier, kiểm tra kiểu JS (checkJs), Vitest, build
+#   e2e      : chạy cả hệ thống (MySQL + backend + frontend) rồi chạy Playwright theo kịch bản demo
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  backend:
+    name: Backend (lint + unit + integration)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: tutorhub_test
+          MYSQL_USER: tutorhub
+          MYSQL_PASSWORD: tutorhub
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: tutorhub
+      DB_PASSWORD: tutorhub
+      TEST_DB_NAME: tutorhub_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint + format + typecheck + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: E2E (Playwright, kịch bản demo)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: tutorhub
+          MYSQL_USER: tutorhub
+          MYSQL_PASSWORD: tutorhub
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: tutorhub
+      DB_PASSWORD: tutorhub
+      DB_NAME: tutorhub
+      DEMO_MODE: 'true'
+      SEED_ON_START: 'true'
+      MAIL_TRANSPORT: console
+      PAYMENT_PROVIDER: mock
+      JWT_SECRET: ci-only-secret-0123456789-abcdefghijklmnop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Chạy backend (tự nạp dữ liệu mẫu khi DB trống)
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          nohup node dist/main > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:9090/api/tutors > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:9090/api/tutors > /dev/null || (cat ../backend.log; exit 1)
+      - name: Cài frontend + trình duyệt
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Playwright
+        working-directory: frontend
+        run: npm run e2e
+        env:
+          CI: 'true'
+      - name: Lưu báo cáo khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            backend.log
+          retention-days: 7
