@@ -16,7 +16,8 @@ export function configureApp(app: NestExpressApplication) {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
-  app.useStaticAssets(join(process.cwd(), c.uploadDir), { prefix: '/uploads' });
+  // Tên file upload luôn mới (thời điểm + chuỗi ngẫu nhiên) nên cho trình duyệt giữ cache lâu
+  app.useStaticAssets(join(process.cwd(), c.uploadDir), { prefix: '/uploads', maxAge: '30d', immutable: true });
   app.set('trust proxy', 1);
   return app;
 }

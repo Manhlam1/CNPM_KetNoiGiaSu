@@ -8,6 +8,9 @@ import { OtpPurpose, UserStatus } from '../../../common/enums';
 import { User } from '../entities/user.entity';
 import { toUserDto } from '../users/user.mapper';
 import { ChangePasswordDto, LoginDto, RegisterDto, ResetPasswordDto, UpdateProfileDto } from './auth.dto';
+import { unlink } from 'fs/promises';
+import { basename, join } from 'path';
+import { cfg } from '../../../config/configuration';
 import { OtpService } from './otp.service';
 
 @Injectable()
@@ -138,7 +141,13 @@ export class AuthService {
   }
 
   async setAvatar(userId: number, url: string) {
+    const before = await this.users.findOne({ where: { id: userId }, select: { id: true, avatarUrl: true } });
     await this.users.update({ id: userId }, { avatarUrl: url });
+    // Xóa ảnh cũ do người dùng upload (không đụng tới ảnh mẫu hay link ngoài)
+    const old = before?.avatarUrl;
+    if (old && old !== url && old.startsWith('/uploads/avatars/')) {
+      await unlink(join(process.cwd(), cfg().uploadDir, 'avatars', basename(old))).catch(() => undefined);
+    }
     return this.me(userId);
   }
 

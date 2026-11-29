@@ -6,6 +6,7 @@ import { badRequest } from '../../../common/app.exception';
 import { AuthUser, CurrentUser, Public } from '../../../common/decorators';
 import { publicUrl, uploadOptions } from '../../../common/upload';
 import { ChangePasswordDto, EmailDto, LoginDto, RegisterDto, ResetPasswordDto, UpdateProfileDto, VerifyOtpDto } from './auth.dto';
+import { optimizeAvatar } from '../../../common/image';
 import { AuthService } from './auth.service';
 
 @ApiTags('M1 - Xác thực')
@@ -92,6 +93,7 @@ export class ProfileController {
   async avatar(@CurrentUser() u: AuthUser, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw badRequest('NO_FILE', 'Chưa chọn file');
     if (!file.mimetype.startsWith('image/')) throw badRequest('INVALID_FILE', 'Ảnh đại diện phải là file ảnh');
-    return this.auth.setAvatar(u.id, publicUrl('avatars', file.filename));
+    const name = await optimizeAvatar(file.path);
+    return this.auth.setAvatar(u.id, publicUrl('avatars', name));
   }
 }
