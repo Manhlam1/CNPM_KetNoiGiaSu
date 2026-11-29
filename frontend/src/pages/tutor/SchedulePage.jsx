@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { availabilityApi } from '../../api/bookingApi';
-import { Alert, Button, Field, Input, PageHeader, Panel, Select, cx, Hint } from '../../components/ui';
+import { Alert, Button, Field, PageHeader, Panel, Select, cx, Hint } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
 import { time, vnDateKey } from '../../utils/format';
 import { WEEKDAYS } from '../../utils/labels';
+import { DatePicker } from '../../components/DatePicker';
 import { useAsync } from '../../utils/useAsync';
 
 const TZ = 'Asia/Ho_Chi_Minh';
@@ -20,6 +21,12 @@ const mondayOf = (key) => {
   return addDays(key, 1 - dow);
 };
 const label = (key, opt) => new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, ...opt }).format(new Date(`${key}T12:00:00+07:00`));
+
+// Các mốc giờ 15 phút một, từ 06:00 tới 23:00 (khung giờ hợp lệ của hệ thống)
+const TIMES = Array.from({ length: (23 - 6) * 4 + 1 }, (_, i) => {
+  const m = 6 * 60 + i * 15;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+});
 
 const SLOT_STYLE = {
   AVAILABLE: 'border-violet/30 bg-violet-tint text-violet',
@@ -127,15 +134,32 @@ export function SchedulePage() {
                 </Field>
               ) : (
                 <Field label="Ngày" htmlFor="date">
-                  <Input id="date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+                  <DatePicker id="date" value={form.date} onChange={(date) => setForm({ ...form, date })} min={vnDateKey(new Date())} required />
                 </Field>
               )}
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Từ" htmlFor="st">
-                  <Input id="st" type="time" step={900} value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
+                  <Select
+                    id="st"
+                    value={form.startTime}
+                    onChange={(e) => {
+                      const startTime = e.target.value;
+                      // Giờ kết thúc phải sau giờ bắt đầu: tự đẩy lên 2 tiếng nếu đang sai
+                      const endTime = form.endTime > startTime ? form.endTime : TIMES[Math.min(TIMES.indexOf(startTime) + 8, TIMES.length - 1)];
+                      setForm({ ...form, startTime, endTime });
+                    }}
+                  >
+                    {TIMES.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
                 </Field>
                 <Field label="Đến" htmlFor="et">
-                  <Input id="et" type="time" step={900} value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
+                  <Select id="et" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })}>
+                    {TIMES.filter((t) => t > form.startTime).map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
                 </Field>
               </div>
               <p className="text-sm text-muted">Mỗi buổi từ 30 phút đến 4 giờ, trong khoảng 06:00–23:00.</p>
@@ -181,6 +205,16 @@ export function SchedulePage() {
               <Button variant="secondary" size="sm" onClick={() => setWeek(mondayOf(vnDateKey(new Date())))}>
                 Tuần này
               </Button>
+              <div className="w-28">
+                <DatePicker
+                  value={week}
+                  onChange={(k) => k && setWeek(mondayOf(k))}
+                  placeholder="Đến ngày…"
+                  aria-label="Chọn tuần để xem"
+                  className="h-8 text-sm"
+                  compact
+                />
+              </div>
               <Button variant="secondary" size="sm" onClick={() => setWeek(addDays(week, 7))} aria-label="Tuần sau">
                 <ChevronRight className="size-4" />
               </Button>

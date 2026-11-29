@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { lessonTime, money, time, vnDateKey } from '../utils/format';
 import { useAsync } from '../utils/useAsync';
 import { Alert, Button, Field, Select, Spinner, Textarea, cx } from './ui';
+import { DatePicker } from './DatePicker';
 
 const TZ = 'Asia/Ho_Chi_Minh';
 const dayLabel = (key) => {
@@ -81,9 +82,24 @@ export function SlotPicker({ tutor, disabled }) {
         <Button variant="secondary" size="sm" disabled={first <= todayKey} onClick={() => setWeekStart(addDays(first, -7))} aria-label="Tuần trước">
           <ChevronLeft className="size-4" />
         </Button>
-        <span className="text-sm text-ink-soft">
-          {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="hidden text-sm text-ink-soft sm:inline">
+            {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
+          </span>
+          {/* Lịch tháng: ngày có giờ trống in đậm, ngày không có thì không chọn được */}
+          <div className="w-28">
+            <DatePicker
+              value={days[0]}
+              onChange={(k) => k && setWeekStart(k)}
+              isAvailable={(k) => (byDay.get(k) || []).length > 0}
+              min={todayKey}
+              max={lastKey}
+              aria-label="Nhảy tới ngày có giờ trống"
+              className="h-8 text-sm"
+              compact
+            />
+          </div>
+        </div>
         <Button
           variant="secondary"
           size="sm"
