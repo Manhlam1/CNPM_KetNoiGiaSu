@@ -21,7 +21,7 @@
   --color-grid: #dce7f3;
   --color-ink: #1b2333;
   --color-ink-soft: #3a4459;
-  --color-muted: #6b7689;
+  --color-muted: #626d80; /* đủ tương phản 4.5:1 trên nền xám nhạt */
   --color-line: #e3e8ef;
   --color-wash: #f4f7fb;
 
@@ -30,6 +30,7 @@
   --color-violet-tint: #eeebfa;
 
   --color-redpen: #d2402b;
+  --color-redpen-dark: #b3321f; /* chữ đỏ trên nền đỏ nhạt (đủ tương phản 4.5:1) */
   --color-redpen-tint: #fcebe8;
 
   --color-ok: #1f7a4d;

@@ -8,7 +8,7 @@
 //  không phải sửa. Trang mới có thể import thẳng shadcn, ví dụ:
 //    import { Button } from '@/components/ui/button';
 // ============================================================
-import { useMemo, useState } from 'react';
+import { cloneElement, isValidElement, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDown, Search } from 'lucide-react';
 import { initials, money } from '../utils/format';
@@ -26,6 +26,7 @@ import { Table as UITable, TableBody, TableCell, TableHead, TableHeader, TableRo
 import { Avatar as UIAvatar, AvatarImage, AvatarFallback } from './ui/avatar';
 import { Card } from './ui/card';
 import { Skeleton } from './ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 /** Ghép class (giữ tên cũ `cx`; nay dùng cn của shadcn để gộp class Tailwind đúng thứ tự) */
 const cx = cn;
@@ -35,9 +36,48 @@ export { cx, cn };
 const VARIANT = { primary: 'default', secondary: 'outline', ghost: 'ghost', danger: 'destructive', ok: 'ok' };
 const SIZE = { sm: 'sm', md: 'default', lg: 'lg' };
 
-export function Button({ variant = 'primary', size = 'md', loading, disabled, to, className, children, type = 'button', ...rest }) {
+/**
+ * Chú thích nhỏ khi rê chuột hoặc focus bàn phím vào một nút chỉ có icon.
+ *   <Hint label="Xóa lịch"><button aria-label="Xóa lịch">…</button></Hint>
+ */
+export function Hint({ label, children, side = 'top' }) {
+  if (!label) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Nút chỉ có icon thì cần aria-label; nút sẽ tự có tooltip hiện đúng chữ đó. */
+export function Button({ variant = 'primary', size = 'md', loading, disabled, to, className, children, type = 'button', tooltip, ...rest }) {
   const v = VARIANT[variant] || variant;
   const s = SIZE[size] || size;
+  const iconOnly = typeof children !== 'string' && !Array.isArray(children) && rest['aria-label'];
+  const tip = tooltip ?? (iconOnly ? rest['aria-label'] : null);
+  if (tip && !to) {
+    const { 'aria-label': _a, ...others } = rest;
+    return (
+      <Hint label={tip}>
+        <span className="inline-flex">
+          <Button
+            variant={variant}
+            size={size}
+            loading={loading}
+            disabled={disabled}
+            className={className}
+            type={type}
+            tooltip={false}
+            aria-label={rest['aria-label']}
+            {...others}
+          >
+            {children}
+          </Button>
+        </span>
+      </Hint>
+    );
+  }
   if (to) {
     return (
       <UIButton asChild variant={v} size={s} className={className}>
@@ -56,15 +96,32 @@ export function Button({ variant = 'primary', size = 'md', loading, disabled, to
 }
 
 export function Field({ label, hint, error, children, className, htmlFor }) {
+  // Tự nối <label> với ô nhập (để trình đọc màn hình đọc đúng tên ô) khi trang không truyền htmlFor/id
+  const autoId = useId();
+  const only = isValidElement(children) ? children : null;
+  const id = htmlFor || only?.props.id || autoId;
+  const hintId = `${id}-hint`;
+  const control =
+    only && !only.props.id && !htmlFor
+      ? cloneElement(only, { id, 'aria-describedby': error || hint ? hintId : undefined, 'aria-invalid': error ? true : undefined })
+      : children;
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
       {label && (
-        <Label htmlFor={htmlFor} className="text-ink-soft">
+        <Label htmlFor={id} className="text-ink-soft">
           {label}
         </Label>
       )}
-      {children}
-      {error ? <p className="text-sm text-redpen">{error}</p> : hint ? <p className="text-sm text-muted">{hint}</p> : null}
+      {control}
+      {error ? (
+        <p id={hintId} className="text-sm text-redpen-dark" role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="text-sm text-muted">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -200,10 +257,10 @@ export function EmptyState({ title, children, action }) {
 const ALERT_TONE = {
   ok: 'bg-ok-tint text-ok',
   warn: 'bg-warn-tint text-warn',
-  bad: 'bg-redpen-tint text-redpen',
+  bad: 'bg-redpen-tint text-redpen-dark',
   info: 'bg-info-tint text-info',
   violet: 'bg-violet-tint text-violet',
-  neutral: 'bg-wash text-muted',
+  neutral: 'bg-wash text-ink-soft',
 };
 
 export function Alert({ tone = 'info', children, className }) {
@@ -256,20 +313,13 @@ export function Pagination({ page, totalPages, onChange, pageSize, onPageSizeCha
       )}
       {showNav && (
         <>
-          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước" title="Trang trước">
+          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước">
             <ChevronLeft className="size-4" />
           </Button>
           <span className="tabular px-2 text-ink-soft">
             Trang {page} / {totalPages}
           </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => onChange(page + 1)}
-            aria-label="Trang sau"
-            title="Trang sau"
-          >
+          <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => onChange(page + 1)} aria-label="Trang sau">
             <ChevronRight className="size-4" />
           </Button>
         </>
@@ -325,6 +375,8 @@ export function Tabs({ tabs, value, onChange }) {
           <TabsTrigger
             key={t.value}
             value={t.value}
+            // Trang tự render nội dung theo tab nên không có TabsContent: bỏ aria-controls trỏ vào phần tử không tồn tại
+            aria-controls={undefined}
             className="flex-none rounded-none px-3 py-2 text-[15px] font-normal text-ink-soft after:bg-violet data-[state=active]:font-semibold data-[state=active]:text-violet group-data-[orientation=horizontal]/tabs:after:bottom-[-1px]"
           >
             {t.label}

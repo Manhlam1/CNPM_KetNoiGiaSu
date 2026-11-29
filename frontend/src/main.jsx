@@ -6,20 +6,23 @@ import { AuthProvider } from './context/AuthContext';
 import { RealtimeProvider } from './context/RealtimeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ConfirmProvider } from './context/ConfirmContext';
+import { TooltipProvider } from './components/ui/tooltip';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <ToastProvider>
-        <ConfirmProvider>
-          <AuthProvider>
-            <RealtimeProvider>
-              <App />
-            </RealtimeProvider>
-          </AuthProvider>
-        </ConfirmProvider>
-      </ToastProvider>
+      <TooltipProvider delayDuration={300}>
+        <ToastProvider>
+          <ConfirmProvider>
+            <AuthProvider>
+              <RealtimeProvider>
+                <App />
+              </RealtimeProvider>
+            </AuthProvider>
+          </ConfirmProvider>
+        </ToastProvider>
+      </TooltipProvider>
     </BrowserRouter>
   </StrictMode>,
 );

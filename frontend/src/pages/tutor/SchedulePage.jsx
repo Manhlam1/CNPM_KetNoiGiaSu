@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { availabilityApi } from '../../api/bookingApi';
-import { Alert, Button, Field, Input, PageHeader, Panel, Select, cx } from '../../components/ui';
+import { Alert, Button, Field, Input, PageHeader, Panel, Select, cx, Hint } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
 import { time, vnDateKey } from '../../utils/format';
 import { WEEKDAYS } from '../../utils/labels';
@@ -160,9 +160,11 @@ export function SchedulePage() {
                       {r.startTime}–{r.endTime}
                     </div>
                   </div>
-                  <button onClick={() => removeRule(r)} className="rounded p-1.5 text-muted hover:bg-wash hover:text-redpen" aria-label="Xóa lịch">
-                    <Trash2 className="size-4" />
-                  </button>
+                  <Hint label="Xóa lịch này">
+                    <button onClick={() => removeRule(r)} className="rounded p-1.5 text-muted hover:bg-wash hover:text-redpen" aria-label="Xóa lịch">
+                      <Trash2 className="size-4" />
+                    </button>
+                  </Hint>
                 </li>
               ))}
             </ul>
@@ -215,13 +217,15 @@ export function SchedulePage() {
                         </Link>
                       ) : (
                         s.status === 'AVAILABLE' && (
-                          <button
-                            onClick={() => cancelSlot(s)}
-                            className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-white/60 hover:opacity-100"
-                            aria-label="Hủy khung giờ này"
-                          >
-                            <X className="size-3.5" />
-                          </button>
+                          <Hint label="Hủy khung giờ này">
+                            <button
+                              onClick={() => cancelSlot(s)}
+                              className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-white/60 hover:opacity-100"
+                              aria-label="Hủy khung giờ này"
+                            >
+                              <X className="size-3.5" />
+                            </button>
+                          </Hint>
                         )
                       )}
                     </div>

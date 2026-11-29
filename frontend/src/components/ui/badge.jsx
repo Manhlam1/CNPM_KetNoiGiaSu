@@ -17,10 +17,10 @@ const badgeVariants = cva(
         // Các tông trạng thái của TutorHub (dùng qua <Badge tone=...> trong ui/index.jsx)
         ok: 'bg-ok-tint text-ok',
         warn: 'bg-warn-tint text-warn',
-        bad: 'bg-redpen-tint text-redpen',
+        bad: 'bg-redpen-tint text-redpen-dark',
         info: 'bg-info-tint text-info',
         violet: 'bg-violet-tint text-violet',
-        neutral: 'bg-wash text-muted',
+        neutral: 'bg-wash text-ink-soft',
       },
     },
     defaultVariants: {
