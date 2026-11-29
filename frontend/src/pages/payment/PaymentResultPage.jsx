@@ -15,8 +15,18 @@ const VIEW = {
     title: 'Đã hoàn tiền',
     body: 'Khoản thanh toán tới sau khi hết thời gian giữ chỗ nên đã được hoàn vào ví của bạn. Hãy chọn khung giờ khác.',
   },
-  failed: { icon: XCircle, tone: 'text-redpen', title: 'Thanh toán chưa thành công', body: 'Bạn chưa bị trừ tiền. Có thể thanh toán lại trong thời gian giữ chỗ.' },
-  invalid: { icon: XCircle, tone: 'text-redpen', title: 'Không xác thực được kết quả', body: 'Chữ ký từ cổng thanh toán không hợp lệ. Vui lòng kiểm tra lại trạng thái buổi học.' },
+  failed: {
+    icon: XCircle,
+    tone: 'text-redpen',
+    title: 'Thanh toán chưa thành công',
+    body: 'Bạn chưa bị trừ tiền. Có thể thanh toán lại trong thời gian giữ chỗ.',
+  },
+  invalid: {
+    icon: XCircle,
+    tone: 'text-redpen',
+    title: 'Không xác thực được kết quả',
+    body: 'Chữ ký từ cổng thanh toán không hợp lệ. Vui lòng kiểm tra lại trạng thái buổi học.',
+  },
 };
 
 export function PaymentResultPage() {

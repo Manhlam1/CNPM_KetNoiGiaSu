@@ -84,8 +84,23 @@ export function WalletPage() {
               { key: 'createdAt', title: 'Thời điểm', render: (t) => <span className="tabular whitespace-nowrap">{dateTime(t.createdAt)}</span> },
               { key: 'type', title: 'Loại', render: (t) => WALLET_TX[t.type] },
               { key: 'description', title: 'Nội dung' },
-              { key: 'amount', title: 'Số tiền', className: 'text-right', render: (t) => <span className={`tabular font-semibold ${t.amount > 0 ? 'text-ok' : 'text-redpen'}`}>{t.amount > 0 ? '+' : ''}{money(t.amount)}</span> },
-              { key: 'balanceAfter', title: 'Số dư sau', className: 'text-right', render: (t) => <span className="tabular">{money(t.balanceAfter)}</span> },
+              {
+                key: 'amount',
+                title: 'Số tiền',
+                className: 'text-right',
+                render: (t) => (
+                  <span className={`tabular font-semibold ${t.amount > 0 ? 'text-ok' : 'text-redpen'}`}>
+                    {t.amount > 0 ? '+' : ''}
+                    {money(t.amount)}
+                  </span>
+                ),
+              },
+              {
+                key: 'balanceAfter',
+                title: 'Số dư sau',
+                className: 'text-right',
+                render: (t) => <span className="tabular">{money(t.balanceAfter)}</span>,
+              },
             ]}
             rows={txs.data?.items || []}
             empty="Chưa có giao dịch nào"
@@ -130,17 +145,43 @@ export function WalletPage() {
       >
         <form id="wd-form" onSubmit={submit} className="flex flex-col gap-3">
           <Field label="Số tiền" hint={`Tối thiểu ${money(MIN)}, tối đa ${money(s?.balance)}`} htmlFor="amt">
-            <Input id="amt" type="number" min={MIN} max={s?.balance} step={10000} required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+            <Input
+              id="amt"
+              type="number"
+              min={MIN}
+              max={s?.balance}
+              step={10000}
+              required
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            />
           </Field>
           <Field label="Ngân hàng" htmlFor="bank">
-            <Input id="bank" required value={form.bankName} onChange={(e) => setForm({ ...form, bankName: e.target.value })} placeholder="Vietcombank" />
+            <Input
+              id="bank"
+              required
+              value={form.bankName}
+              onChange={(e) => setForm({ ...form, bankName: e.target.value })}
+              placeholder="Vietcombank"
+            />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Số tài khoản" htmlFor="acc">
-              <Input id="acc" required inputMode="numeric" value={form.bankAccount} onChange={(e) => setForm({ ...form, bankAccount: e.target.value.replace(/\D/g, '') })} />
+              <Input
+                id="acc"
+                required
+                inputMode="numeric"
+                value={form.bankAccount}
+                onChange={(e) => setForm({ ...form, bankAccount: e.target.value.replace(/\D/g, '') })}
+              />
             </Field>
             <Field label="Chủ tài khoản" htmlFor="holder">
-              <Input id="holder" required value={form.accountHolder} onChange={(e) => setForm({ ...form, accountHolder: e.target.value.toUpperCase() })} />
+              <Input
+                id="holder"
+                required
+                value={form.accountHolder}
+                onChange={(e) => setForm({ ...form, accountHolder: e.target.value.toUpperCase() })}
+              />
             </Field>
           </div>
           <p className="text-sm text-muted">Số tiền bị trừ khỏi ví ngay khi gửi yêu cầu. Nếu quản trị viên từ chối, tiền được cộng lại.</p>

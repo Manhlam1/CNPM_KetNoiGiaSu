@@ -33,7 +33,10 @@ export function DemoToolsPage() {
   const c = clock.data;
   return (
     <>
-      <PageHeader title="Công cụ demo" description="Tua đồng hồ nghiệp vụ của hệ thống để xem các bước tự động mà không phải chờ thật. Chỉ có khi chạy ở chế độ demo." />
+      <PageHeader
+        title="Công cụ demo"
+        description="Tua đồng hồ nghiệp vụ của hệ thống để xem các bước tự động mà không phải chờ thật. Chỉ có khi chạy ở chế độ demo."
+      />
       {clock.error && <Alert tone="bad">{clock.error.message}</Alert>}
       {c && !c.demoMode && <Alert tone="warn">Đang tắt chế độ demo (DEMO_MODE=false).</Alert>}
       {c && (
@@ -66,11 +69,13 @@ export function DemoToolsPage() {
         </div>
         {last && (
           <p className="mt-4 flex items-center gap-2 text-ink-soft">
-            <Clock className="size-4" /> Job vừa chạy: {last.expired} buổi hết hạn giữ chỗ, {last.awaiting} buổi chuyển sang chờ xác nhận, {last.completed} buổi tự giải ngân.
+            <Clock className="size-4" /> Job vừa chạy: {last.expired} buổi hết hạn giữ chỗ, {last.awaiting} buổi chuyển sang chờ xác nhận,{' '}
+            {last.completed} buổi tự giải ngân.
           </p>
         )}
         <p className="mt-4 text-sm text-muted">
-          Gợi ý kịch bản: đặt một buổi → thanh toán → tua +3 giờ sau giờ học → học viên xác nhận (hoặc tua +48 giờ để xem tự giải ngân) → mở Dòng tiền để thấy sổ sách khớp.
+          Gợi ý kịch bản: đặt một buổi → thanh toán → tua +3 giờ sau giờ học → học viên xác nhận (hoặc tua +48 giờ để xem tự giải ngân) → mở Dòng tiền
+          để thấy sổ sách khớp.
         </p>
       </Panel>
     </>

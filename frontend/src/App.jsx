@@ -47,50 +47,218 @@ const STUDENT = ['STUDENT'];
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/tutors" element={<TutorSearchPage />} />
-        <Route path="/tutors/:id" element={<TutorDetailPage />} />
-        <Route path="/dev/mailbox" element={<MailboxPage />} />
-        <Route path="/payment/result" element={<PaymentResultPage />} />
-      </Route>
-      <Route path="/payment/mock" element={<RequireAuth roles={STUDENT}><MockGatewayPage /></RequireAuth>} />
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/tutors" element={<TutorSearchPage />} />
+          <Route path="/tutors/:id" element={<TutorDetailPage />} />
+          <Route path="/dev/mailbox" element={<MailboxPage />} />
+          <Route path="/payment/result" element={<PaymentResultPage />} />
+        </Route>
+        <Route
+          path="/payment/mock"
+          element={
+            <RequireAuth roles={STUDENT}>
+              <MockGatewayPage />
+            </RequireAuth>
+          }
+        />
 
-      <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
-      <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
-      <Route path="/verify-otp" element={<GuestOnly><VerifyOtpPage /></GuestOnly>} />
-      <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
+        <Route
+          path="/login"
+          element={
+            <GuestOnly>
+              <LoginPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestOnly>
+              <RegisterPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/verify-otp"
+          element={
+            <GuestOnly>
+              <VerifyOtpPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <GuestOnly>
+              <ForgotPasswordPage />
+            </GuestOnly>
+          }
+        />
 
-      <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
-        <Route index element={<DashboardPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="messages" element={<RequireAuth roles={['STUDENT', 'TUTOR']}><MessagesPage /></RequireAuth>} />
-        <Route path="messages/:id" element={<RequireAuth roles={['STUDENT', 'TUTOR']}><MessagesPage /></RequireAuth>} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="disputes" element={<RequireAuth roles={['STUDENT', 'TUTOR']}><DisputesPage /></RequireAuth>} />
-        <Route path="disputes/new" element={<RequireAuth roles={STUDENT}><DisputeNewPage /></RequireAuth>} />
-        <Route path="disputes/:id" element={<DisputeDetailPage />} />
-        <Route path="admin/disputes" element={<RequireAuth roles={ADMIN}><AdminDisputesPage /></RequireAuth>} />
-        <Route path="admin/disputes/:id" element={<RequireAuth roles={ADMIN}><DisputeDetailPage /></RequireAuth>} />
-        <Route path="bookings" element={<BookingsPage />} />
-        <Route path="bookings/:id" element={<BookingDetailPage />} />
-        <Route path="payments" element={<RequireAuth roles={STUDENT}><PaymentsPage /></RequireAuth>} />
-        <Route path="wallet" element={<RequireAuth roles={TUTOR}><WalletPage /></RequireAuth>} />
-        <Route path="tutor/schedule" element={<RequireAuth roles={TUTOR}><SchedulePage /></RequireAuth>} />
-        <Route path="admin/bookings" element={<RequireAuth roles={ADMIN}><AdminBookingsPage /></RequireAuth>} />
-        <Route path="admin/finance" element={<RequireAuth roles={ADMIN}><FinancePage /></RequireAuth>} />
-        <Route path="admin/withdrawals" element={<RequireAuth roles={ADMIN}><WithdrawalsPage /></RequireAuth>} />
-        <Route path="admin/demo" element={<RequireAuth roles={ADMIN}><DemoToolsPage /></RequireAuth>} />
-        <Route path="tutor/profile" element={<RequireAuth roles={TUTOR}><TutorProfilePage /></RequireAuth>} />
-        <Route path="admin/tutors" element={<RequireAuth roles={ADMIN}><TutorApplicationsPage /></RequireAuth>} />
-        <Route path="admin/users" element={<RequireAuth roles={ADMIN}><UsersPage /></RequireAuth>} />
-        <Route path="admin/configs" element={<RequireAuth roles={ADMIN}><ConfigsPage /></RequireAuth>} />
-        <Route path="admin/audit-logs" element={<RequireAuth roles={ADMIN}><AuditLogsPage /></RequireAuth>} />
-      </Route>
+        <Route
+          path="/app"
+          element={
+            <RequireAuth>
+              <AppLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route
+            path="messages"
+            element={
+              <RequireAuth roles={['STUDENT', 'TUTOR']}>
+                <MessagesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="messages/:id"
+            element={
+              <RequireAuth roles={['STUDENT', 'TUTOR']}>
+                <MessagesPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route
+            path="disputes"
+            element={
+              <RequireAuth roles={['STUDENT', 'TUTOR']}>
+                <DisputesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="disputes/new"
+            element={
+              <RequireAuth roles={STUDENT}>
+                <DisputeNewPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="disputes/:id" element={<DisputeDetailPage />} />
+          <Route
+            path="admin/disputes"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <AdminDisputesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/disputes/:id"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <DisputeDetailPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="bookings" element={<BookingsPage />} />
+          <Route path="bookings/:id" element={<BookingDetailPage />} />
+          <Route
+            path="payments"
+            element={
+              <RequireAuth roles={STUDENT}>
+                <PaymentsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="wallet"
+            element={
+              <RequireAuth roles={TUTOR}>
+                <WalletPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="tutor/schedule"
+            element={
+              <RequireAuth roles={TUTOR}>
+                <SchedulePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/bookings"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <AdminBookingsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/finance"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <FinancePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/withdrawals"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <WithdrawalsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/demo"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <DemoToolsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="tutor/profile"
+            element={
+              <RequireAuth roles={TUTOR}>
+                <TutorProfilePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/tutors"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <TutorApplicationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/users"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <UsersPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/configs"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <ConfigsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/audit-logs"
+            element={
+              <RequireAuth roles={ADMIN}>
+                <AuditLogsPage />
+              </RequireAuth>
+            }
+          />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Suspense>
   );
 }

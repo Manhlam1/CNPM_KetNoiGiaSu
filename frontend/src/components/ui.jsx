@@ -21,14 +21,7 @@ import { Badge as UIBadge } from './ui/badge';
 import { Alert as UIAlert } from './ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 import { Tabs as UITabs, TabsList, TabsTrigger } from './ui/tabs';
-import {
-  Table as UITable,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from './ui/table';
+import { Table as UITable, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Avatar as UIAvatar, AvatarImage, AvatarFallback } from './ui/avatar';
 import { Card } from './ui/card';
 import { Skeleton } from './ui/skeleton';

@@ -14,8 +14,20 @@ export function AuditLogsPage() {
     { key: 'createdAt', title: 'Thời điểm', render: (r) => <span className="tabular whitespace-nowrap">{dateTime(r.createdAt)}</span> },
     { key: 'actorEmail', title: 'Người thực hiện' },
     { key: 'action', title: 'Thao tác', render: (r) => <code className="text-sm">{r.action}</code> },
-    { key: 'path', title: 'Đường dẫn', render: (r) => <span className="text-sm text-ink-soft">{r.method} {r.path}</span> },
-    { key: 'detail', title: 'Dữ liệu gửi lên', render: (r) => <span className="line-clamp-2 max-w-xs break-all text-sm text-muted">{r.detail || '—'}</span> },
+    {
+      key: 'path',
+      title: 'Đường dẫn',
+      render: (r) => (
+        <span className="text-sm text-ink-soft">
+          {r.method} {r.path}
+        </span>
+      ),
+    },
+    {
+      key: 'detail',
+      title: 'Dữ liệu gửi lên',
+      render: (r) => <span className="line-clamp-2 max-w-xs break-all text-sm text-muted">{r.detail || '—'}</span>,
+    },
   ];
 
   return (
@@ -32,7 +44,11 @@ export function AuditLogsPage() {
             ))}
           </Select>
         </div>
-        {error && <Alert tone="bad" className="m-4">{error.message}</Alert>}
+        {error && (
+          <Alert tone="bad" className="m-4">
+            {error.message}
+          </Alert>
+        )}
         <Table columns={columns} rows={data?.items || []} empty={loading ? 'Đang tải…' : 'Chưa có thao tác nào'} />
         <div className="px-4 pb-4">
           <Pagination page={filter.page} totalPages={data?.totalPages} onChange={(page) => setFilter({ ...filter, page })} />

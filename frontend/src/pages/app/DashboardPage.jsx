@@ -12,12 +12,18 @@ import { date, dateTime, money, number } from '../../utils/format';
 import { BOOKING_STATUS, TUTOR_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-const compactVnd = (v) => (v >= 1_000_000 ? `${(v / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : String(v));
+const compactVnd = (v) =>
+  v >= 1_000_000 ? `${(v / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : String(v);
 const monthLabel = (m) => `T${Number(m.slice(5))}`;
 
 function StatStrip({ items }) {
   return (
-    <div className={cx('mb-6 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2', items.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+    <div
+      className={cx(
+        'mb-6 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2',
+        items.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+      )}
+    >
       {items.map((it) => (
         <div key={it.label} className="bg-white p-5">
           <Stat {...it} />
@@ -34,7 +40,12 @@ function AdminDashboard() {
   const todo = [
     { n: d.pendingTutors, label: 'hồ sơ gia sư chờ duyệt', to: '/app/admin/tutors', icon: BadgeCheck },
     { n: d.openDisputes, label: 'khiếu nại đang mở, tiền đang đóng băng', to: '/app/admin/disputes', icon: ShieldAlert },
-    { n: d.pendingWithdrawals.count, label: `yêu cầu rút tiền (${money(d.pendingWithdrawals.amount)})`, to: '/app/admin/withdrawals', icon: ArrowDownToLine },
+    {
+      n: d.pendingWithdrawals.count,
+      label: `yêu cầu rút tiền (${money(d.pendingWithdrawals.amount)})`,
+      to: '/app/admin/withdrawals',
+      icon: ArrowDownToLine,
+    },
   ];
   const completed = d.bookings.COMPLETED || 0;
   return (
@@ -60,24 +71,62 @@ function AdminDashboard() {
         items={[
           { label: 'Học viên', value: number(d.users.STUDENT || 0) },
           { label: 'Gia sư', value: number(d.users.TUTOR || 0) },
-          { label: 'Buổi học hoàn tất', value: number(completed), sub: `${number((d.bookings.CONFIRMED || 0) + (d.bookings.AWAITING_CONFIRMATION || 0))} buổi đang diễn ra` },
+          {
+            label: 'Buổi học hoàn tất',
+            value: number(completed),
+            sub: `${number((d.bookings.CONFIRMED || 0) + (d.bookings.AWAITING_CONFIRMATION || 0))} buổi đang diễn ra`,
+          },
           { label: 'Học viên đã thanh toán', value: money(d.totalPaid), sub: `${d.paymentCount} giao dịch` },
         ]}
       />
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Panel title="Tiền học viên thanh toán theo tháng">
-          <ColumnChart data={d.monthly.map((x) => ({ label: monthLabel(x.month), value: x.gmv }))} format={money} compact={compactVnd} label="Tiền học viên thanh toán 6 tháng gần nhất" />
+          <ColumnChart
+            data={d.monthly.map((x) => ({ label: monthLabel(x.month), value: x.gmv }))}
+            format={money}
+            compact={compactVnd}
+            label="Tiền học viên thanh toán 6 tháng gần nhất"
+          />
         </Panel>
         <Panel title="Hoa hồng nền tảng theo tháng">
-          <ColumnChart data={d.monthly.map((x) => ({ label: monthLabel(x.month), value: x.commission }))} format={money} compact={compactVnd} label="Hoa hồng nền tảng 6 tháng gần nhất" />
+          <ColumnChart
+            data={d.monthly.map((x) => ({ label: monthLabel(x.month), value: x.commission }))}
+            format={money}
+            compact={compactVnd}
+            label="Hoa hồng nền tảng 6 tháng gần nhất"
+          />
         </Panel>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <Panel title="Buổi học mới nhất" padded={false} actions={<Link to="/app/admin/bookings" className="text-sm text-violet hover:underline">Xem tất cả</Link>}>
+        <Panel
+          title="Buổi học mới nhất"
+          padded={false}
+          actions={
+            <Link to="/app/admin/bookings" className="text-sm text-violet hover:underline">
+              Xem tất cả
+            </Link>
+          }
+        >
           <Table
             columns={[
-              { key: 'code', title: 'Mã', render: (b) => <Link to={`/app/bookings/${b.id}`} className="tabular font-medium text-violet hover:underline">{b.code}</Link> },
-              { key: 'people', title: 'Học viên → Gia sư', render: (b) => <span className="text-sm">{b.student} → {b.tutor}</span> },
+              {
+                key: 'code',
+                title: 'Mã',
+                render: (b) => (
+                  <Link to={`/app/bookings/${b.id}`} className="tabular font-medium text-violet hover:underline">
+                    {b.code}
+                  </Link>
+                ),
+              },
+              {
+                key: 'people',
+                title: 'Học viên → Gia sư',
+                render: (b) => (
+                  <span className="text-sm">
+                    {b.student} → {b.tutor}
+                  </span>
+                ),
+              },
               { key: 'startAt', title: 'Ngày học', render: (b) => date(b.startAt) },
               { key: 'status', title: 'Trạng thái', render: (b) => <StatusBadge map={BOOKING_STATUS} value={b.status} /> },
             ]}
@@ -108,7 +157,9 @@ function StudentDashboard({ user }) {
       <PageHeader title={`Xin chào, ${user.fullName}`} actions={<Button to="/tutors">Tìm gia sư</Button>} />
       {awaiting.length > 0 && (
         <Panel title="Chờ bạn xác nhận" padded={false} className="mb-6 border-info/40">
-          <p className="border-b border-line px-5 py-3 text-ink-soft">Buổi học đã xong. Xác nhận để gia sư nhận tiền, hoặc mở khiếu nại nếu có vấn đề.</p>
+          <p className="border-b border-line px-5 py-3 text-ink-soft">
+            Buổi học đã xong. Xác nhận để gia sư nhận tiền, hoặc mở khiếu nại nếu có vấn đề.
+          </p>
           {awaiting.map((b) => (
             <BookingRow key={b.id} b={b} viewerRole="STUDENT" />
           ))}
@@ -123,7 +174,15 @@ function StudentDashboard({ user }) {
           ]}
         />
       )}
-      <Panel title="Buổi học sắp tới" padded={false} actions={<Link to="/app/bookings" className="text-sm text-violet hover:underline">Lịch học</Link>}>
+      <Panel
+        title="Buổi học sắp tới"
+        padded={false}
+        actions={
+          <Link to="/app/bookings" className="text-sm text-violet hover:underline">
+            Lịch học
+          </Link>
+        }
+      >
         {upcoming.data?.items.length === 0 ? (
           <div className="p-5">
             <EmptyState title="Chưa có buổi học nào sắp tới" action={<Button to="/tutors">Tìm gia sư</Button>}>
@@ -186,7 +245,15 @@ function TutorDashboard({ user }) {
           </Panel>
         )}
       </div>
-      <Panel title="Buổi dạy sắp tới" padded={false} actions={<Link to="/app/bookings" className="text-sm text-violet hover:underline">Tất cả buổi dạy</Link>}>
+      <Panel
+        title="Buổi dạy sắp tới"
+        padded={false}
+        actions={
+          <Link to="/app/bookings" className="text-sm text-violet hover:underline">
+            Tất cả buổi dạy
+          </Link>
+        }
+      >
         {upcoming.data?.items.length === 0 ? (
           <p className="px-5 py-6 text-ink-soft">Chưa có buổi nào sắp tới. Mở thêm khung giờ trống để học viên đặt lịch.</p>
         ) : (

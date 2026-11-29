@@ -24,7 +24,9 @@ export function TutorCard({ t }) {
           {Number(t.ratingAvg).toFixed(1)}
         </div>
       ) : (
-        <span className="absolute right-4 top-5 rotate-[-4deg] rounded bg-white/85 px-1.5 font-[family-name:var(--font-hand)] text-lg text-violet">Gia sư mới</span>
+        <span className="absolute right-4 top-5 rotate-[-4deg] rounded bg-white/85 px-1.5 font-[family-name:var(--font-hand)] text-lg text-violet">
+          Gia sư mới
+        </span>
       )}
 
       <div className="-mt-9 flex flex-1 flex-col px-5 pb-5">

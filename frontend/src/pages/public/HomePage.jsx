@@ -36,8 +36,12 @@ function EscrowSlip({ commission }) {
       <ol className="mt-5 flex flex-col">
         {steps.map((s, i) => (
           <li key={s.title} className="relative flex gap-3 pb-5 last:pb-0">
-            {i < steps.length - 1 && <span aria-hidden className="absolute left-[11px] top-6 h-[calc(100%-18px)] w-px border-l border-dashed border-line" />}
-            <span className="tabular grid size-6 shrink-0 place-items-center rounded-full bg-violet-tint text-[13px] font-semibold text-violet">{i + 1}</span>
+            {i < steps.length - 1 && (
+              <span aria-hidden className="absolute left-[11px] top-6 h-[calc(100%-18px)] w-px border-l border-dashed border-line" />
+            )}
+            <span className="tabular grid size-6 shrink-0 place-items-center rounded-full bg-violet-tint text-[13px] font-semibold text-violet">
+              {i + 1}
+            </span>
             <div>
               <div className="font-medium">{s.title}</div>
               <div className="text-sm text-muted">{s.note}</div>
@@ -47,7 +51,9 @@ function EscrowSlip({ commission }) {
       </ol>
       <div className="mt-5 flex items-center justify-between border-t border-dashed border-line pt-4">
         <span className="text-sm text-ink-soft">Trạng thái tiền</span>
-        <span className="rotate-[-6deg] rounded border-2 border-redpen px-2 py-0.5 font-[family-name:var(--font-hand)] text-xl text-redpen">Đã giải ngân</span>
+        <span className="rotate-[-6deg] rounded border-2 border-redpen px-2 py-0.5 font-[family-name:var(--font-hand)] text-xl text-redpen">
+          Đã giải ngân
+        </span>
       </div>
     </div>
   );
@@ -72,9 +78,7 @@ function HowItWorks() {
               <span aria-hidden className="font-[family-name:var(--font-hand)] text-5xl leading-none text-redpen">
                 {i + 1}.
               </span>
-              {i < STEPS.length - 1 && (
-                <ArrowRight aria-hidden className="absolute right-2 top-3 hidden size-6 text-line md:block" />
-              )}
+              {i < STEPS.length - 1 && <ArrowRight aria-hidden className="absolute right-2 top-3 hidden size-6 text-line md:block" />}
               <h3 className="mt-3 flex items-center gap-2 text-lg font-semibold">
                 <Icon className="size-5 text-violet" aria-hidden /> {st.title}
               </h3>
@@ -108,9 +112,13 @@ export function HomePage() {
           <div>
             <h1 className="text-[38px] font-bold leading-[1.12] sm:text-[48px]">Tìm gia sư hợp với bạn. Học xong, gia sư mới nhận tiền.</h1>
             <p className="mt-5 max-w-xl text-lg text-ink-soft">
-              Lọc theo môn, khu vực và mức giá, xem hồ sơ cùng đánh giá của học viên trước. Học phí được TutorHub giữ cho tới khi bạn xác nhận buổi học đã diễn ra.
+              Lọc theo môn, khu vực và mức giá, xem hồ sơ cùng đánh giá của học viên trước. Học phí được TutorHub giữ cho tới khi bạn xác nhận buổi
+              học đã diễn ra.
             </p>
-            <form onSubmit={submit} className="oly-paper mt-8 grid gap-3 rounded-[var(--radius-md)] border border-line p-5 pl-16 sm:grid-cols-3 sm:items-end">
+            <form
+              onSubmit={submit}
+              className="oly-paper mt-8 grid gap-3 rounded-[var(--radius-md)] border border-line p-5 pl-16 sm:grid-cols-3 sm:items-end"
+            >
               <Field label="Môn học" htmlFor="h-subject">
                 <Select id="h-subject" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
                   <option value="">Tất cả</option>
@@ -150,11 +158,17 @@ export function HomePage() {
             {meta && (
               <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted">Hay được tìm:</span>
-                {meta.subjects.filter((s) => ['Toán', 'Tiếng Anh', 'IELTS', 'Vật lý', 'Lập trình Python'].includes(s.name)).map((s) => (
-                  <Link key={s.id} to={`/tutors?subjectId=${s.id}`} className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet">
-                    {s.name}
-                  </Link>
-                ))}
+                {meta.subjects
+                  .filter((s) => ['Toán', 'Tiếng Anh', 'IELTS', 'Vật lý', 'Lập trình Python'].includes(s.name))
+                  .map((s) => (
+                    <Link
+                      key={s.id}
+                      to={`/tutors?subjectId=${s.id}`}
+                      className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
+                    >
+                      {s.name}
+                    </Link>
+                  ))}
               </div>
             )}
           </div>
@@ -216,13 +230,15 @@ export function HomePage() {
             <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-ok p-5 shadow-none">
               <h3 className="text-lg font-semibold text-ok">Đã chuyển cho gia sư</h3>
               <p className="mt-1 text-ink-soft">
-                Khi bạn bấm xác nhận hoàn tất, hoặc sau {policies?.autoReleaseHours ?? 48} giờ kể từ khi buổi học kết thúc mà bạn không khiếu nại. Gia sư nhận học phí trừ {commission}% phí nền tảng.
+                Khi bạn bấm xác nhận hoàn tất, hoặc sau {policies?.autoReleaseHours ?? 48} giờ kể từ khi buổi học kết thúc mà bạn không khiếu nại. Gia
+                sư nhận học phí trừ {commission}% phí nền tảng.
               </p>
             </Card>
             <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-redpen p-5 shadow-none">
               <h3 className="text-lg font-semibold text-redpen">Đóng băng hoặc hoàn lại cho bạn</h3>
               <p className="mt-1 text-ink-soft">
-                Buổi học có vấn đề, bạn mở khiếu nại trong {policies?.autoReleaseHours ?? 48} giờ. Tiền bị đóng băng, quản trị viên xem tin nhắn và bằng chứng rồi quyết định giải ngân hay hoàn tiền.
+                Buổi học có vấn đề, bạn mở khiếu nại trong {policies?.autoReleaseHours ?? 48} giờ. Tiền bị đóng băng, quản trị viên xem tin nhắn và
+                bằng chứng rồi quyết định giải ngân hay hoàn tiền.
               </p>
             </Card>
           </div>

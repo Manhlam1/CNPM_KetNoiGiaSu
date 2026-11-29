@@ -11,8 +11,15 @@ const part = (d, opt) => new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, ...opt
 /** Khối ngày kiểu tờ lịch: thứ / ngày / tháng */
 export function DateBlock({ date, dim }) {
   return (
-    <div className={cx('flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-[var(--radius-sm)] border text-center', dim ? 'border-line opacity-60' : 'border-violet/30')}>
-      <div className={cx('w-full py-0.5 text-[11px] font-semibold', dim ? 'bg-wash text-muted' : 'bg-violet text-white')}>{part(date, { weekday: 'short' })}</div>
+    <div
+      className={cx(
+        'flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-[var(--radius-sm)] border text-center',
+        dim ? 'border-line opacity-60' : 'border-violet/30',
+      )}
+    >
+      <div className={cx('w-full py-0.5 text-[11px] font-semibold', dim ? 'bg-wash text-muted' : 'bg-violet text-white')}>
+        {part(date, { weekday: 'short' })}
+      </div>
       <div className="tabular pt-1 text-xl font-bold leading-none">{part(date, { day: '2-digit' })}</div>
       <div className="pb-1 text-[11px] text-muted">th {part(date, { month: 'numeric' })}</div>
     </div>

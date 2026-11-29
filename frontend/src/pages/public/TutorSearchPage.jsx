@@ -105,9 +105,25 @@ export function TutorSearchPage() {
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink-soft">Học phí mỗi giờ (đồng)</legend>
         <div className="flex items-center gap-2">
-          <Input type="number" step={10000} min={0} placeholder="Từ" aria-label="Học phí từ" defaultValue={params.get('minPrice') || ''} onBlur={(e) => set('minPrice', e.target.value)} />
+          <Input
+            type="number"
+            step={10000}
+            min={0}
+            placeholder="Từ"
+            aria-label="Học phí từ"
+            defaultValue={params.get('minPrice') || ''}
+            onBlur={(e) => set('minPrice', e.target.value)}
+          />
           <span className="text-muted">–</span>
-          <Input type="number" step={10000} min={0} placeholder="Đến" aria-label="Học phí đến" defaultValue={params.get('maxPrice') || ''} onBlur={(e) => set('maxPrice', e.target.value)} />
+          <Input
+            type="number"
+            step={10000}
+            min={0}
+            placeholder="Đến"
+            aria-label="Học phí đến"
+            defaultValue={params.get('maxPrice') || ''}
+            onBlur={(e) => set('maxPrice', e.target.value)}
+          />
         </div>
       </fieldset>
       <Field label="Điểm đánh giá" htmlFor="f-rating">
@@ -140,7 +156,13 @@ export function TutorSearchPage() {
           }}
           className="flex w-full gap-2 sm:w-auto"
         >
-          <Input placeholder="Tên gia sư hoặc từ khóa" value={keyword} onChange={(e) => setKeyword(e.target.value)} className="sm:w-64" aria-label="Từ khóa" />
+          <Input
+            placeholder="Tên gia sư hoặc từ khóa"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            className="sm:w-64"
+            aria-label="Từ khóa"
+          />
           <Button type="submit" variant="secondary">
             Tìm
           </Button>
@@ -158,7 +180,9 @@ export function TutorSearchPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className={cx('rounded-[var(--radius-md)] border border-line bg-white p-5 lg:block', showFilters ? 'block' : 'hidden')}>{filters}</aside>
+        <aside className={cx('rounded-[var(--radius-md)] border border-line bg-white p-5 lg:block', showFilters ? 'block' : 'hidden')}>
+          {filters}
+        </aside>
         <div>
           {error && <Alert tone="bad">{error.message}</Alert>}
           {loading && !data && (

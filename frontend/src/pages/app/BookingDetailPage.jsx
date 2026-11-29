@@ -79,7 +79,9 @@ function ReviewBox({ b, onDone }) {
           <GradeMark score={b.review.rating} />
           <div>
             <p className="text-ink-soft">{b.review.comment || 'Không có nhận xét.'}</p>
-            {b.review.tutorReply && <p className="mt-2 border-l-2 border-violet pl-3 text-sm text-ink-soft">Gia sư phản hồi: {b.review.tutorReply}</p>}
+            {b.review.tutorReply && (
+              <p className="mt-2 border-l-2 border-violet pl-3 text-sm text-ink-soft">Gia sư phản hồi: {b.review.tutorReply}</p>
+            )}
           </div>
         </div>
       </Panel>
@@ -152,7 +154,14 @@ function TutorReviewBox({ review, onDone }) {
             <p className="mt-2 border-l-2 border-violet pl-3 text-sm text-ink-soft">Bạn đã phản hồi: {review.tutorReply}</p>
           ) : (
             <div className="mt-3 flex flex-col gap-2">
-              <Textarea rows={2} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={1000} placeholder="Cảm ơn học viên hoặc giải thích thêm (hiện công khai trên hồ sơ)" aria-label="Phản hồi đánh giá" />
+              <Textarea
+                rows={2}
+                value={reply}
+                onChange={(e) => setReply(e.target.value)}
+                maxLength={1000}
+                placeholder="Cảm ơn học viên hoặc giải thích thêm (hiện công khai trên hồ sơ)"
+                aria-label="Phản hồi đánh giá"
+              />
               <div>
                 <Button size="sm" variant="secondary" loading={busy} disabled={reply.trim().length < 2} onClick={send}>
                   Gửi phản hồi
@@ -258,7 +267,8 @@ export function BookingDetailPage() {
       {b.status === 'CANCELLED' && (
         <Alert className="mb-6">
           {b.cancelledBy === 'TUTOR' ? 'Gia sư' : 'Học viên'} đã hủy lúc {dateTime(b.cancelledAt)}
-          {b.cancelReason ? `: “${b.cancelReason}”` : ''}. {b.refundAmount > 0 ? `Đã hoàn ${money(b.refundAmount)}.` : b.paidAt ? 'Hủy muộn nên không được hoàn tiền.' : ''}
+          {b.cancelReason ? `: “${b.cancelReason}”` : ''}.{' '}
+          {b.refundAmount > 0 ? `Đã hoàn ${money(b.refundAmount)}.` : b.paidAt ? 'Hủy muộn nên không được hoàn tiền.' : ''}
         </Alert>
       )}
       {b.dispute && (
@@ -369,7 +379,8 @@ export function BookingDetailPage() {
         }
       >
         <p className="text-ink-soft">
-          Sau khi xác nhận, TutorHub chuyển học phí cho gia sư và bạn không mở khiếu nại cho buổi này được nữa. Nếu buổi học có vấn đề, hãy chọn “Khiếu nại” thay vì xác nhận.
+          Sau khi xác nhận, TutorHub chuyển học phí cho gia sư và bạn không mở khiếu nại cho buổi này được nữa. Nếu buổi học có vấn đề, hãy chọn
+          “Khiếu nại” thay vì xác nhận.
         </p>
       </Modal>
     </>

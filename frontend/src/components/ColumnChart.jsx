@@ -61,7 +61,9 @@ export function ColumnChart({ data, format = (v) => v, compact = format, height 
           const active = hover === i;
           return (
             <g key={d.label}>
-              {h > 0 && <path d={roundedTop(cx - bw / 2, y(d.value), bw, h, 4)} fill="var(--color-violet)" opacity={hover === null || active ? 1 : 0.55} />}
+              {h > 0 && (
+                <path d={roundedTop(cx - bw / 2, y(d.value), bw, h, 4)} fill="var(--color-violet)" opacity={hover === null || active ? 1 : 0.55} />
+              )}
               {labelled.has(i) && (
                 <text x={cx} y={y(d.value) - 6} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--color-ink)">
                   {compact(d.value)}

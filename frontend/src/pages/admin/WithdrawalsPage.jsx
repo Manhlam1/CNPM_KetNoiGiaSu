@@ -66,9 +66,28 @@ export function WithdrawalsPage() {
         <Table
           columns={[
             { key: 'createdAt', title: 'Ngày yêu cầu', render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
-            { key: 'tutor', title: 'Gia sư', render: (w) => <div><div className="font-medium">{w.tutorName}</div><div className="text-sm text-muted">{w.tutorEmail}</div></div> },
+            {
+              key: 'tutor',
+              title: 'Gia sư',
+              render: (w) => (
+                <div>
+                  <div className="font-medium">{w.tutorName}</div>
+                  <div className="text-sm text-muted">{w.tutorEmail}</div>
+                </div>
+              ),
+            },
             { key: 'amount', title: 'Số tiền', render: (w) => <span className="tabular font-semibold">{money(w.amount)}</span> },
-            { key: 'bank', title: 'Tài khoản', render: (w) => <span className="text-sm">{w.bankName} · {w.bankAccount}<br />{w.accountHolder}</span> },
+            {
+              key: 'bank',
+              title: 'Tài khoản',
+              render: (w) => (
+                <span className="text-sm">
+                  {w.bankName} · {w.bankAccount}
+                  <br />
+                  {w.accountHolder}
+                </span>
+              ),
+            },
             { key: 'status', title: 'Trạng thái', render: (w) => <StatusBadge map={WITHDRAWAL_STATUS} value={w.status} /> },
             {
               key: 'act',

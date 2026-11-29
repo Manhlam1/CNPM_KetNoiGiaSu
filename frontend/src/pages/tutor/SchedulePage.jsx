@@ -87,8 +87,15 @@ export function SchedulePage() {
 
   return (
     <>
-      <PageHeader title="Lịch trống" description="Mở khung giờ bạn rảnh. Lịch lặp hằng tuần tự sinh khung giờ cho 4 tuần tới; học viên chọn một khung để đặt." />
-      {rules.error && <Alert tone="bad" className="mb-4">{rules.error.message}</Alert>}
+      <PageHeader
+        title="Lịch trống"
+        description="Mở khung giờ bạn rảnh. Lịch lặp hằng tuần tự sinh khung giờ cho 4 tuần tới; học viên chọn một khung để đặt."
+      />
+      {rules.error && (
+        <Alert tone="bad" className="mb-4">
+          {rules.error.message}
+        </Alert>
+      )}
       <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-6">
           <Panel title="Thêm khung giờ">
@@ -144,7 +151,11 @@ export function SchedulePage() {
               {[...weekly, ...oneOff].map((r) => (
                 <li key={r.id} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-0">
                   <div className="flex-1">
-                    <div className="font-medium">{r.type === 'WEEKLY' ? `${WEEKDAYS[r.dayOfWeek]} hằng tuần` : label(r.date, { weekday: 'long', day: '2-digit', month: '2-digit' })}</div>
+                    <div className="font-medium">
+                      {r.type === 'WEEKLY'
+                        ? `${WEEKDAYS[r.dayOfWeek]} hằng tuần`
+                        : label(r.date, { weekday: 'long', day: '2-digit', month: '2-digit' })}
+                    </div>
                     <div className="tabular text-sm text-ink-soft">
                       {r.startTime}–{r.endTime}
                     </div>

@@ -47,7 +47,12 @@ export function FinancePage() {
       )}
       <Panel padded={false} title="Các khoản thanh toán">
         <div className="flex flex-wrap gap-3 border-b border-line p-4">
-          <Input className="max-w-xs" placeholder="Mã giao dịch hoặc mã buổi" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })} />
+          <Input
+            className="max-w-xs"
+            placeholder="Mã giao dịch hoặc mã buổi"
+            value={f.q}
+            onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
+          />
           <Select className="w-48" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })} aria-label="Kết quả">
             <option value="">Mọi kết quả</option>
             {Object.entries(PAYMENT_STATUS).map(([k, [l]]) => (
@@ -56,7 +61,12 @@ export function FinancePage() {
               </option>
             ))}
           </Select>
-          <Select className="w-56" value={f.escrowStatus} onChange={(e) => setF({ ...f, escrowStatus: e.target.value, page: 1 })} aria-label="Trạng thái tiền">
+          <Select
+            className="w-56"
+            value={f.escrowStatus}
+            onChange={(e) => setF({ ...f, escrowStatus: e.target.value, page: 1 })}
+            aria-label="Trạng thái tiền"
+          >
             <option value="">Mọi trạng thái tiền</option>
             {Object.entries(ESCROW_STATUS).map(([k, [l]]) => (
               <option key={k} value={k}>
@@ -78,9 +88,21 @@ export function FinancePage() {
                 </Link>
               ),
             },
-            { key: 'people', title: 'Học viên → Gia sư', render: (p) => <span className="text-sm">{p.studentName} → {p.tutorName}</span> },
+            {
+              key: 'people',
+              title: 'Học viên → Gia sư',
+              render: (p) => (
+                <span className="text-sm">
+                  {p.studentName} → {p.tutorName}
+                </span>
+              ),
+            },
             { key: 'amount', title: 'Số tiền', render: (p) => <span className="tabular font-semibold">{money(p.amount)}</span> },
-            { key: 'commission', title: 'Hoa hồng', render: (p) => <span className="tabular">{p.commissionAmount ? money(p.commissionAmount) : '—'}</span> },
+            {
+              key: 'commission',
+              title: 'Hoa hồng',
+              render: (p) => <span className="tabular">{p.commissionAmount ? money(p.commissionAmount) : '—'}</span>,
+            },
             { key: 'status', title: 'Kết quả', render: (p) => <StatusBadge map={PAYMENT_STATUS} value={p.status} /> },
             { key: 'escrow', title: 'Tiền', render: (p) => <StatusBadge map={ESCROW_STATUS} value={p.escrowStatus} /> },
           ]}

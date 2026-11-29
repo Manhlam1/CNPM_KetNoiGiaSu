@@ -184,7 +184,12 @@ export function TutorApplicationsPage() {
             {open.rejectReason && <Alert tone="bad">Lý do từ chối trước: {open.rejectReason}</Alert>}
             {rejecting && (
               <Field label="Lý do từ chối (gia sư sẽ nhận được)" htmlFor="reason">
-                <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ví dụ: Ảnh chứng chỉ bị mờ, vui lòng tải lại bản rõ hơn." />
+                <Textarea
+                  id="reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Ví dụ: Ảnh chứng chỉ bị mờ, vui lòng tải lại bản rõ hơn."
+                />
               </Field>
             )}
           </div>

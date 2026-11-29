@@ -19,7 +19,14 @@ function Thread({ conv, onSent }) {
   const [sending, setSending] = useState(false);
   const bottom = useRef(null);
 
-  const markRead = useCallback(() => chatApi.markRead(conv.id).then(refreshCounts).catch(() => {}), [conv.id, refreshCounts]);
+  const markRead = useCallback(
+    () =>
+      chatApi
+        .markRead(conv.id)
+        .then(refreshCounts)
+        .catch(() => {}),
+    [conv.id, refreshCounts],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -39,7 +46,8 @@ function Thread({ conv, onSent }) {
       if (m.senderId !== user.id) markRead();
     };
     const onRead = (e) => {
-      if (e.conversationId === conv.id) setMessages((xs) => xs?.map((m) => (m.senderId === user.id && !m.readAt ? { ...m, readAt: new Date().toISOString() } : m)));
+      if (e.conversationId === conv.id)
+        setMessages((xs) => xs?.map((m) => (m.senderId === user.id && !m.readAt ? { ...m, readAt: new Date().toISOString() } : m)));
     };
     socket.on('message:new', onNew);
     socket.on('message:read', onRead);
@@ -102,7 +110,12 @@ function Thread({ conv, onSent }) {
               <div key={m.id}>
                 {showDay && <div className="my-3 text-center text-xs text-muted">{date(m.createdAt)}</div>}
                 <div className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
-                  <div className={cx('max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug', mine ? 'rounded-br-md bg-violet text-white' : 'rounded-bl-md bg-wash text-ink')}>
+                  <div
+                    className={cx(
+                      'max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug',
+                      mine ? 'rounded-br-md bg-violet text-white' : 'rounded-bl-md bg-wash text-ink',
+                    )}
+                  >
                     <p className="whitespace-pre-wrap break-words">{m.content}</p>
                     <div className={cx('mt-0.5 text-right text-[11px]', mine ? 'text-white/70' : 'text-muted')}>{time(m.createdAt)}</div>
                   </div>
@@ -142,7 +155,14 @@ export function MessagesPage() {
   const { socket } = useRealtime();
   const [convs, setConvs] = useState(null);
 
-  const load = useCallback(() => chatApi.list().then(setConvs).catch(() => setConvs([])), []);
+  const load = useCallback(
+    () =>
+      chatApi
+        .list()
+        .then(setConvs)
+        .catch(() => setConvs([])),
+    [],
+  );
   useEffect(() => {
     load();
   }, [load]);
@@ -158,7 +178,12 @@ export function MessagesPage() {
           load();
           return cs;
         }
-        const updated = { ...found, lastMessageAt: m.createdAt, lastMessagePreview: m.content, unread: m.senderId !== user.id && String(m.conversationId) !== id ? found.unread + 1 : found.unread };
+        const updated = {
+          ...found,
+          lastMessageAt: m.createdAt,
+          lastMessagePreview: m.content,
+          unread: m.senderId !== user.id && String(m.conversationId) !== id ? found.unread + 1 : found.unread,
+        };
         return [updated, ...cs.filter((c) => c.id !== m.conversationId)];
       });
     };
@@ -197,25 +222,32 @@ export function MessagesPage() {
               <Spinner />
             </div>
           )}
-          {convs?.map((c) => ({ ...c, unread: String(c.id) === id ? 0 : c.unread })).map((c) => (
-            <button
-              key={c.id}
-              onClick={() => navigate(`/app/messages/${c.id}`)}
-              className={cx('flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left hover:bg-wash', String(c.id) === id && 'bg-violet-tint/50')}
-            >
-              <Avatar name={c.other?.fullName} url={c.other?.avatarUrl} size={40} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className={cx('truncate', c.unread ? 'font-bold' : 'font-medium')}>{c.other?.fullName}</span>
-                  <span className="shrink-0 text-xs text-muted">{relative(c.lastMessageAt)}</span>
+          {convs
+            ?.map((c) => ({ ...c, unread: String(c.id) === id ? 0 : c.unread }))
+            .map((c) => (
+              <button
+                key={c.id}
+                onClick={() => navigate(`/app/messages/${c.id}`)}
+                className={cx(
+                  'flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left hover:bg-wash',
+                  String(c.id) === id && 'bg-violet-tint/50',
+                )}
+              >
+                <Avatar name={c.other?.fullName} url={c.other?.avatarUrl} size={40} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className={cx('truncate', c.unread ? 'font-bold' : 'font-medium')}>{c.other?.fullName}</span>
+                    <span className="shrink-0 text-xs text-muted">{relative(c.lastMessageAt)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={cx('truncate text-sm', c.unread ? 'text-ink' : 'text-muted')}>{c.lastMessagePreview || 'Chưa có tin nhắn'}</span>
+                    {c.unread > 0 && (
+                      <span className="tabular ml-auto rounded-full bg-redpen px-1.5 text-xs font-semibold text-white">{c.unread}</span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className={cx('truncate text-sm', c.unread ? 'text-ink' : 'text-muted')}>{c.lastMessagePreview || 'Chưa có tin nhắn'}</span>
-                  {c.unread > 0 && <span className="tabular ml-auto rounded-full bg-redpen px-1.5 text-xs font-semibold text-white">{c.unread}</span>}
-                </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            ))}
         </aside>
         <section className={cx('min-h-0', !id && 'hidden md:block')}>
           {current ? (

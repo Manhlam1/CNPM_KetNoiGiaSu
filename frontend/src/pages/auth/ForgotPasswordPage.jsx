@@ -69,7 +69,13 @@ export function ForgotPasswordPage() {
           <DevMailHint />
           {error && <Alert tone="bad">{error}</Alert>}
           <Field label="Mã OTP" htmlFor="code">
-            <Input id="code" inputMode="numeric" maxLength={6} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, '') })} />
+            <Input
+              id="code"
+              inputMode="numeric"
+              maxLength={6}
+              value={form.code}
+              onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\D/g, '') })}
+            />
           </Field>
           <Field label="Mật khẩu mới" hint="Tối thiểu 6 ký tự" htmlFor="np">
             <Input id="np" type="password" value={form.newPassword} onChange={set('newPassword')} autoComplete="new-password" />

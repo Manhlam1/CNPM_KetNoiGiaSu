@@ -53,10 +53,24 @@ export function LoginPage() {
           </Alert>
         )}
         <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
         </Field>
         <Field label="Mật khẩu" htmlFor="password">
-          <Input id="password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
         </Field>
         <div className="flex items-center justify-between text-sm">
           <Link to="/forgot-password" className="text-violet hover:underline">

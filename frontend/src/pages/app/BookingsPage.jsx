@@ -24,7 +24,11 @@ export function BookingsPage() {
     <>
       <PageHeader
         title={isTutor ? 'Buổi dạy' : 'Lịch học'}
-        description={isTutor ? 'Các buổi học viên đã đặt với bạn. Học phí được TutorHub giữ cho tới khi học viên xác nhận.' : 'Các buổi bạn đã đặt, từ lúc giữ chỗ tới khi hoàn tất.'}
+        description={
+          isTutor
+            ? 'Các buổi học viên đã đặt với bạn. Học phí được TutorHub giữ cho tới khi học viên xác nhận.'
+            : 'Các buổi bạn đã đặt, từ lúc giữ chỗ tới khi hoàn tất.'
+        }
         actions={!isTutor && <Button to="/tutors">Đặt buổi mới</Button>}
       />
       <Tabs

@@ -8,7 +8,15 @@ import { useToast } from '../../context/ToastContext';
 import { relative } from '../../utils/format';
 import { useAsync } from '../../utils/useAsync';
 
-const ICON = { BOOKING: CalendarCheck, PAYMENT: CreditCard, WALLET: Wallet, TUTOR_PROFILE: IdCard, MESSAGE: MessageCircle, DISPUTE: ShieldAlert, REVIEW: Star };
+const ICON = {
+  BOOKING: CalendarCheck,
+  PAYMENT: CreditCard,
+  WALLET: Wallet,
+  TUTOR_PROFILE: IdCard,
+  MESSAGE: MessageCircle,
+  DISPUTE: ShieldAlert,
+  REVIEW: Star,
+};
 
 export function NotificationsPage() {
   const navigate = useNavigate();
@@ -16,7 +24,10 @@ export function NotificationsPage() {
   const { refreshCounts } = useRealtime();
   const [tab, setTab] = useState('all');
   const [page, setPage] = useState(1);
-  const { data, loading, reload, setData } = useAsync(() => notificationApi.list({ page, size: 15, ...(tab === 'unread' ? { unreadOnly: true } : {}) }), [tab, page]);
+  const { data, loading, reload, setData } = useAsync(
+    () => notificationApi.list({ page, size: 15, ...(tab === 'unread' ? { unreadOnly: true } : {}) }),
+    [tab, page],
+  );
 
   const open = async (n) => {
     if (!n.readAt) {
@@ -40,7 +51,14 @@ export function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="Thông báo" actions={<Button variant="secondary" onClick={readAll}>Đánh dấu đã đọc tất cả</Button>} />
+      <PageHeader
+        title="Thông báo"
+        actions={
+          <Button variant="secondary" onClick={readAll}>
+            Đánh dấu đã đọc tất cả
+          </Button>
+        }
+      />
       <Tabs
         value={tab}
         onChange={(v) => {
@@ -61,7 +79,13 @@ export function NotificationsPage() {
               const Icon = ICON[n.type] || Bell;
               return (
                 <li key={n.id}>
-                  <button onClick={() => open(n)} className={cx('flex w-full gap-3 border-b border-line px-5 py-4 text-left last:border-0 hover:bg-wash', !n.readAt && 'bg-violet-tint/30')}>
+                  <button
+                    onClick={() => open(n)}
+                    className={cx(
+                      'flex w-full gap-3 border-b border-line px-5 py-4 text-left last:border-0 hover:bg-wash',
+                      !n.readAt && 'bg-violet-tint/30',
+                    )}
+                  >
                     <Icon className={cx('mt-0.5 size-5 shrink-0', n.readAt ? 'text-muted' : 'text-violet')} />
                     <div className="min-w-0 flex-1">
                       <div className={cx(n.readAt ? 'font-medium' : 'font-semibold')}>{n.title}</div>

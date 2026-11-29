@@ -60,7 +60,11 @@ export function SlotPicker({ tutor, disabled }) {
     if (!user) return navigate(`/login?next=/tutors/${tutor.id}`);
     setBusy(true);
     try {
-      const b = await bookingApi.create({ slotId: selected.id, ...(subjectId ? { subjectId: Number(subjectId) } : {}), ...(note.trim() ? { note: note.trim() } : {}) });
+      const b = await bookingApi.create({
+        slotId: selected.id,
+        ...(subjectId ? { subjectId: Number(subjectId) } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      });
       toast.success(`Đã giữ chỗ ${b.code}. Hoàn tất thanh toán trong ${policies?.holdMinutes ?? 15} phút.`);
       await goToPayment(b.id, navigate);
     } catch (err) {
@@ -80,7 +84,13 @@ export function SlotPicker({ tutor, disabled }) {
         <span className="text-sm text-ink-soft">
           {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
         </span>
-        <Button variant="secondary" size="sm" disabled={addDays(first, 7) > lastKey} onClick={() => setWeekStart(addDays(first, 7))} aria-label="Tuần sau">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={addDays(first, 7) > lastKey}
+          onClick={() => setWeekStart(addDays(first, 7))}
+          aria-label="Tuần sau"
+        >
           <ChevronRight className="size-4" />
         </Button>
       </div>
@@ -89,7 +99,10 @@ export function SlotPicker({ tutor, disabled }) {
           const list = byDay.get(k) || [];
           const l = dayLabel(k);
           return (
-            <div key={k} className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-white' : 'border-dashed border-line bg-wash/50')}>
+            <div
+              key={k}
+              className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-white' : 'border-dashed border-line bg-wash/50')}
+            >
               <div className="mb-1.5 text-center">
                 <div className="text-xs capitalize text-muted">{l.weekday}</div>
                 <div className="tabular text-sm font-semibold">{l.day}</div>
@@ -135,7 +148,14 @@ export function SlotPicker({ tutor, disabled }) {
               </Select>
             </Field>
             <Field label="Lời nhắn cho gia sư" hint="Không bắt buộc" htmlFor="sp-note">
-              <Textarea id="sp-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Ví dụ: em cần ôn chương Đạo hàm" />
+              <Textarea
+                id="sp-note"
+                rows={2}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+                placeholder="Ví dụ: em cần ôn chương Đạo hàm"
+              />
             </Field>
           </div>
           {user && user.role !== 'STUDENT' ? (

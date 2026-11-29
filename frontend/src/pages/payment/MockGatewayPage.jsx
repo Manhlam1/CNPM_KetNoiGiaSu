@@ -25,7 +25,9 @@ export function MockGatewayPage() {
     setBusy(success ? 'ok' : 'cancel');
     try {
       const r = await paymentApi.mockComplete(txnRef, success);
-      navigate(`/payment/result?bookingId=${r.bookingId}&status=${success ? (r.status === 'REFUNDED' ? 'refunded' : 'success') : 'failed'}`, { replace: true });
+      navigate(`/payment/result?bookingId=${r.bookingId}&status=${success ? (r.status === 'REFUNDED' ? 'refunded' : 'success') : 'failed'}`, {
+        replace: true,
+      });
     } catch (err) {
       toast.error(err.message);
       setBusy(null);
@@ -77,7 +79,9 @@ export function MockGatewayPage() {
                 </Alert>
               ) : (
                 <>
-                  <p className="tabular mt-5 text-sm text-ink-soft">{left > 0 ? `Chỗ được giữ thêm ${mmss(left)}` : 'Đã hết thời gian giữ chỗ. Nếu vẫn thanh toán, tiền sẽ được hoàn lại.'}</p>
+                  <p className="tabular mt-5 text-sm text-ink-soft">
+                    {left > 0 ? `Chỗ được giữ thêm ${mmss(left)}` : 'Đã hết thời gian giữ chỗ. Nếu vẫn thanh toán, tiền sẽ được hoàn lại.'}
+                  </p>
                   <div className="mt-3 flex flex-col gap-2">
                     <Button size="lg" variant="ok" loading={busy === 'ok'} disabled={!!busy} onClick={() => finish(true)}>
                       Thanh toán thành công

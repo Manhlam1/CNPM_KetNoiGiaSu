@@ -17,7 +17,12 @@ export function AdminBookingsPage() {
       <PageHeader title="Buổi học" description="Toàn bộ buổi học trên hệ thống và trạng thái tiền của từng buổi." />
       <Panel padded={false}>
         <div className="flex flex-wrap gap-3 border-b border-line p-4">
-          <Input className="max-w-xs" placeholder="Mã buổi, tên học viên/gia sư" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })} />
+          <Input
+            className="max-w-xs"
+            placeholder="Mã buổi, tên học viên/gia sư"
+            value={f.q}
+            onChange={(e) => setF({ ...f, q: e.target.value, page: 1 })}
+          />
           <Select className="w-60" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value, page: 1 })} aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
             {Object.entries(BOOKING_STATUS).map(([k, [l]]) => (
@@ -27,7 +32,11 @@ export function AdminBookingsPage() {
             ))}
           </Select>
         </div>
-        {error && <Alert tone="bad" className="m-4">{error.message}</Alert>}
+        {error && (
+          <Alert tone="bad" className="m-4">
+            {error.message}
+          </Alert>
+        )}
         <Table
           onRowClick={(b) => navigate(`/app/bookings/${b.id}`)}
           columns={[

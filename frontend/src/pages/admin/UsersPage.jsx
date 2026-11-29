@@ -77,7 +77,12 @@ export function UsersPage() {
             value={filter.q}
             onChange={(e) => setFilter({ ...filter, q: e.target.value, page: 1 })}
           />
-          <Select className="w-44" value={filter.role} onChange={(e) => setFilter({ ...filter, role: e.target.value, page: 1 })} aria-label="Lọc vai trò">
+          <Select
+            className="w-44"
+            value={filter.role}
+            onChange={(e) => setFilter({ ...filter, role: e.target.value, page: 1 })}
+            aria-label="Lọc vai trò"
+          >
             <option value="">Mọi vai trò</option>
             {Object.entries(ROLE).map(([k, v]) => (
               <option key={k} value={k}>
@@ -85,7 +90,12 @@ export function UsersPage() {
               </option>
             ))}
           </Select>
-          <Select className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })} aria-label="Lọc trạng thái">
+          <Select
+            className="w-48"
+            value={filter.status}
+            onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })}
+            aria-label="Lọc trạng thái"
+          >
             <option value="">Mọi trạng thái</option>
             {Object.entries(USER_STATUS).map(([k, [v]]) => (
               <option key={k} value={k}>
@@ -94,7 +104,11 @@ export function UsersPage() {
             ))}
           </Select>
         </div>
-        {error && <Alert tone="bad" className="m-4">{error.message}</Alert>}
+        {error && (
+          <Alert tone="bad" className="m-4">
+            {error.message}
+          </Alert>
+        )}
         <Table columns={columns} rows={data?.items || []} empty={loading ? 'Đang tải…' : 'Không có người dùng phù hợp'} />
         <div className="px-4 pb-4">
           <Pagination page={filter.page} totalPages={data?.totalPages} onChange={(page) => setFilter({ ...filter, page })} />

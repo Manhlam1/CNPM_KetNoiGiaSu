@@ -29,7 +29,15 @@ export function AdminDisputesPage() {
             { key: 'created', title: 'Mở lúc', render: (d) => <span className="tabular">{dateTime(d.createdAt)}</span> },
             { key: 'code', title: 'Buổi học', render: (d) => <span className="tabular font-medium">{d.bookingCode}</span> },
             { key: 'cat', title: 'Lý do', render: (d) => DISPUTE_CATEGORY[d.category] },
-            { key: 'people', title: 'Học viên / Gia sư', render: (d) => <span className="text-sm">{d.student?.fullName} / {d.tutor?.fullName}</span> },
+            {
+              key: 'people',
+              title: 'Học viên / Gia sư',
+              render: (d) => (
+                <span className="text-sm">
+                  {d.student?.fullName} / {d.tutor?.fullName}
+                </span>
+              ),
+            },
             { key: 'amount', title: 'Học phí', render: (d) => <span className="tabular">{money(d.amount)}</span> },
             { key: 'resp', title: 'Gia sư phản hồi', render: (d) => (d.hasTutorResponse ? 'Đã phản hồi' : '—') },
             { key: 'status', title: 'Trạng thái', render: (d) => <StatusBadge map={DISPUTE_STATUS} value={d.status} /> },

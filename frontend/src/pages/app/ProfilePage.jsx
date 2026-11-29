@@ -104,13 +104,31 @@ export function ProfilePage() {
           <Panel title="Đổi mật khẩu">
             <form onSubmit={savePw} className="grid gap-4 sm:grid-cols-3">
               <Field label="Mật khẩu hiện tại" htmlFor="op">
-                <Input id="op" type="password" value={pw.oldPassword} onChange={(e) => setPw({ ...pw, oldPassword: e.target.value })} autoComplete="current-password" />
+                <Input
+                  id="op"
+                  type="password"
+                  value={pw.oldPassword}
+                  onChange={(e) => setPw({ ...pw, oldPassword: e.target.value })}
+                  autoComplete="current-password"
+                />
               </Field>
               <Field label="Mật khẩu mới" htmlFor="np">
-                <Input id="np" type="password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} autoComplete="new-password" />
+                <Input
+                  id="np"
+                  type="password"
+                  value={pw.newPassword}
+                  onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
+                  autoComplete="new-password"
+                />
               </Field>
               <Field label="Nhập lại mật khẩu mới" htmlFor="cp">
-                <Input id="cp" type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+                <Input
+                  id="cp"
+                  type="password"
+                  value={pw.confirm}
+                  onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+                  autoComplete="new-password"
+                />
               </Field>
               <div className="sm:col-span-3">
                 <Button type="submit" variant="secondary" loading={savingPw} disabled={!pw.oldPassword || pw.newPassword.length < 6}>

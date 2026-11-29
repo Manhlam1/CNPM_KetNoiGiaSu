@@ -31,7 +31,12 @@ export function TutorDetailPage() {
   };
 
   if (loading) return <PageLoader />;
-  if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><Alert tone="bad">{error.message}</Alert></div>;
+  if (error)
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <Alert tone="bad">{error.message}</Alert>
+      </div>
+    );
 
   const isOwnProfile = user?.id === t.userId;
 
@@ -102,7 +107,9 @@ export function TutorDetailPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-sm text-muted">Quản trị viên đã xem bản gốc trước khi duyệt hồ sơ{t.approvedAt ? ` ngày ${date(t.approvedAt)}` : ''}.</p>
+              <p className="mt-3 text-sm text-muted">
+                Quản trị viên đã xem bản gốc trước khi duyệt hồ sơ{t.approvedAt ? ` ngày ${date(t.approvedAt)}` : ''}.
+              </p>
             </Panel>
           )}
 
@@ -134,8 +141,8 @@ export function TutorDetailPage() {
             <div className="mt-5 flex gap-3 border-t border-line pt-4 text-sm text-ink-soft">
               <ShieldCheck className="size-5 shrink-0 text-violet" />
               <p>
-                Học phí được TutorHub giữ. Gia sư chỉ nhận tiền khi bạn xác nhận buổi học, hoặc sau {policies?.autoReleaseHours ?? 48} giờ nếu bạn không khiếu nại. Hủy trước{' '}
-                {policies?.fullRefundHours ?? 24} giờ được hoàn đủ.
+                Học phí được TutorHub giữ. Gia sư chỉ nhận tiền khi bạn xác nhận buổi học, hoặc sau {policies?.autoReleaseHours ?? 48} giờ nếu bạn
+                không khiếu nại. Hủy trước {policies?.fullRefundHours ?? 24} giờ được hoàn đủ.
               </p>
             </div>
           </div>
