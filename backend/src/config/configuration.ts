@@ -45,6 +45,12 @@ export function cfg() {
         processOnReturn: bool(e.VNPAY_PROCESS_ON_RETURN, true),
       },
     },
+    push: {
+      // Để trống thì backend tự sinh khóa VAPID và lưu vào DB (đủ cho chạy local/demo)
+      publicKey: e.VAPID_PUBLIC_KEY || '',
+      privateKey: e.VAPID_PRIVATE_KEY || '',
+      subject: e.VAPID_SUBJECT || 'mailto:admin@tutorhub.local',
+    },
     demoMode: bool(e.DEMO_MODE, true),
     seedOnStart: bool(e.SEED_ON_START, true),
     uploadDir: e.UPLOAD_DIR || 'uploads',

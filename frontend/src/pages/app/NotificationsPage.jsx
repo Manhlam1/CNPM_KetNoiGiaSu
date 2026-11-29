@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, CalendarCheck, CreditCard, IdCard, MessageCircle, ShieldAlert, Star, Wallet } from 'lucide-react';
 import { notificationApi } from '../../api/chatApi';
 import { Button, EmptyState, PageHeader, Pagination, Panel, Tabs, cx } from '../../components/ui';
+import { PushToggle } from '../../components/PushToggle';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useToast } from '../../context/ToastContext';
 import { relative } from '../../utils/format';
@@ -53,10 +54,14 @@ export function NotificationsPage() {
     <>
       <PageHeader
         title="Thông báo"
+        description="Bật thông báo trên thiết bị để nhận tin cả khi đã đóng TutorHub (đặt lịch, thanh toán, tin nhắn, khiếu nại)."
         actions={
-          <Button variant="secondary" onClick={readAll}>
-            Đánh dấu đã đọc tất cả
-          </Button>
+          <>
+            <PushToggle />
+            <Button variant="secondary" onClick={readAll}>
+              Đánh dấu đã đọc tất cả
+            </Button>
+          </>
         }
       />
       <Tabs
