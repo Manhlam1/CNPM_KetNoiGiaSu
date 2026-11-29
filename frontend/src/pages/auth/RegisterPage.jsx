@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { registerSchema } from '../../lib/schemas';
 import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap, Presentation } from 'lucide-react';
 import { authApi } from '../../api/accountApi';
@@ -12,15 +15,22 @@ const ROLES = [
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ role: 'STUDENT', fullName: '', email: '', phone: '', password: '', confirm: '' });
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    mode: 'onTouched', // báo lỗi khi rời khỏi ô, sau đó báo ngay khi gõ
+    defaultValues: { role: 'STUDENT', fullName: '', email: '', phone: '', password: '', confirm: '' },
+  });
+  const role = watch('role');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (form) => {
     setError('');
-    if (form.password !== form.confirm) return setError('Mật khẩu nhập lại không khớp');
     setLoading(true);
     try {
       const body = { role: form.role, fullName: form.fullName, email: form.email, password: form.password };
@@ -36,13 +46,13 @@ export function RegisterPage() {
 
   return (
     <AuthShell title="Tạo tài khoản" subtitle="Mã xác thực sẽ được gửi tới email của bạn.">
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
         {error && <Alert tone="bad">{error}</Alert>}
         <fieldset className="grid grid-cols-2 gap-3">
           <legend className="mb-1.5 text-sm font-medium text-ink-soft">Bạn đến TutorHub để</legend>
           {ROLES.map((r) => {
             const Icon = r.icon;
-            const on = form.role === r.value;
+            const on = role === r.value;
             return (
               <label
                 key={r.value}
@@ -51,7 +61,7 @@ export function RegisterPage() {
                   on ? 'border-violet bg-violet-tint' : 'border-line bg-white hover:border-ink-soft/40',
                 )}
               >
-                <input type="radio" name="role" value={r.value} checked={on} onChange={set('role')} className="sr-only" />
+                <input type="radio" name="role" value={r.value} {...register('role')} className="sr-only" />
                 <Icon className={cx('size-5', on ? 'text-violet' : 'text-muted')} />
                 <div className="mt-1.5 font-semibold">{r.label}</div>
                 <div className="text-sm text-ink-soft">{r.desc}</div>
@@ -59,23 +69,23 @@ export function RegisterPage() {
             );
           })}
         </fieldset>
-        <Field label="Họ và tên" htmlFor="fullName">
-          <Input id="fullName" required value={form.fullName} onChange={set('fullName')} autoComplete="name" />
+        <Field label="Họ và tên" error={errors.fullName?.message} htmlFor="fullName">
+          <Input id="fullName" {...register('fullName')} autoComplete="name" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Email" htmlFor="email">
-            <Input id="email" type="email" required value={form.email} onChange={set('email')} autoComplete="email" />
+          <Field label="Email" error={errors.email?.message} htmlFor="email">
+            <Input id="email" type="email" {...register('email')} autoComplete="email" />
           </Field>
-          <Field label="Số điện thoại" hint="Không bắt buộc" htmlFor="phone">
-            <Input id="phone" value={form.phone} onChange={set('phone')} autoComplete="tel" placeholder="0912345678" />
+          <Field label="Số điện thoại" error={errors.phone?.message} hint="Không bắt buộc" htmlFor="phone">
+            <Input id="phone" {...register('phone')} autoComplete="tel" placeholder="0912345678" />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Mật khẩu" hint="Tối thiểu 6 ký tự" htmlFor="password">
-            <Input id="password" type="password" required value={form.password} onChange={set('password')} autoComplete="new-password" />
+          <Field label="Mật khẩu" error={errors.password?.message} hint="Tối thiểu 6 ký tự" htmlFor="password">
+            <Input id="password" type="password" {...register('password')} autoComplete="new-password" />
           </Field>
-          <Field label="Nhập lại mật khẩu" htmlFor="confirm">
-            <Input id="confirm" type="password" required value={form.confirm} onChange={set('confirm')} autoComplete="new-password" />
+          <Field label="Nhập lại mật khẩu" error={errors.confirm?.message} htmlFor="confirm">
+            <Input id="confirm" type="password" {...register('confirm')} autoComplete="new-password" />
           </Field>
         </div>
         <Button type="submit" size="lg" loading={loading}>

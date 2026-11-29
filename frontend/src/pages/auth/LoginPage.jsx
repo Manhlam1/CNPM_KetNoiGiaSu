@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema } from '../../lib/schemas';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/accountApi';
 import { AuthShell } from '../../components/layout/AuthShell';
@@ -15,13 +18,18 @@ export function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ email: params.get('email') || '', password: '' });
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onTouched', defaultValues: { email: params.get('email') || '', password: '' } });
   const [error, setError] = useState('');
   const [errorCode, setErrorCode] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (form) => {
     setError('');
     setLoading(true);
     try {
@@ -38,39 +46,25 @@ export function LoginPage() {
 
   return (
     <AuthShell title="Đăng nhập" subtitle="Chào mừng bạn quay lại TutorHub.">
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
         {error && (
           <Alert tone="bad">
             {error}
             {errorCode === 'EMAIL_NOT_VERIFIED' && (
               <>
                 {' '}
-                <Link className="font-semibold underline" to={`/verify-otp?email=${encodeURIComponent(form.email)}&resend=1`}>
+                <Link className="font-semibold underline" to={`/verify-otp?email=${encodeURIComponent(getValues('email'))}&resend=1`}>
                   Xác thực ngay
                 </Link>
               </>
             )}
           </Alert>
         )}
-        <Field label="Email" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
+        <Field label="Email" htmlFor="email" error={errors.email?.message}>
+          <Input id="email" type="email" autoComplete="email" required {...register('email')} />
         </Field>
-        <Field label="Mật khẩu" htmlFor="password">
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-          />
+        <Field label="Mật khẩu" htmlFor="password" error={errors.password?.message}>
+          <Input id="password" type="password" autoComplete="current-password" required {...register('password')} />
         </Field>
         <div className="flex items-center justify-between text-sm">
           <Link to="/forgot-password" className="text-violet hover:underline">
@@ -94,7 +88,10 @@ export function LoginPage() {
             <button
               key={email}
               type="button"
-              onClick={() => setForm({ email, password: '123456' })}
+              onClick={() => {
+                setValue('email', email, { shouldValidate: true });
+                setValue('password', '123456', { shouldValidate: true });
+              }}
               className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
             >
               {label}

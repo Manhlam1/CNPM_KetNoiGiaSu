@@ -101,10 +101,13 @@ export function Field({ label, hint, error, children, className, htmlFor }) {
   const only = isValidElement(children) ? children : null;
   const id = htmlFor || only?.props.id || autoId;
   const hintId = `${id}-hint`;
-  const control =
-    only && !only.props.id && !htmlFor
-      ? cloneElement(only, { id, 'aria-describedby': error || hint ? hintId : undefined, 'aria-invalid': error ? true : undefined })
-      : children;
+  const control = only
+    ? cloneElement(only, {
+        id: only.props.id || (htmlFor ? undefined : id),
+        'aria-describedby': error || hint ? hintId : undefined,
+        'aria-invalid': error ? true : undefined,
+      })
+    : children;
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
       {label && (

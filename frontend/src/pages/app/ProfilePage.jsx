@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera } from 'lucide-react';
 import { profileApi } from '../../api/accountApi';
 import { Avatar, Button, Field, Input, PageHeader, Panel, Badge } from '../../components/ui';
@@ -6,43 +8,45 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ROLE } from '../../utils/labels';
 import { date } from '../../utils/format';
+import { changePasswordSchema, profileSchema } from '../../lib/schemas';
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
   const toast = useToast();
   const fileRef = useRef(null);
-  const [info, setInfo] = useState({ fullName: user.fullName, phone: user.phone || '' });
-  const [pw, setPw] = useState({ oldPassword: '', newPassword: '', confirm: '' });
-  const [saving, setSaving] = useState(false);
-  const [savingPw, setSavingPw] = useState(false);
+  const infoForm = useForm({
+    resolver: zodResolver(profileSchema),
+    mode: 'onTouched',
+    defaultValues: { fullName: user.fullName, phone: user.phone || '' },
+  });
+  const pwForm = useForm({
+    resolver: zodResolver(changePasswordSchema),
+    mode: 'onTouched',
+    defaultValues: { oldPassword: '', newPassword: '', confirm: '' },
+  });
+  const ie = infoForm.formState.errors;
+  const pe = pwForm.formState.errors;
 
-  const saveInfo = async (e) => {
-    e.preventDefault();
-    setSaving(true);
+  const saveInfo = async (form) => {
     try {
-      const body = { fullName: info.fullName };
-      if (info.phone.trim()) body.phone = info.phone.trim();
-      setUser(await profileApi.update(body));
+      const body = { fullName: form.fullName };
+      if (form.phone) body.phone = form.phone;
+      const updated = await profileApi.update(body);
+      setUser(updated);
+      infoForm.reset({ fullName: updated.fullName, phone: updated.phone || '' });
       toast.success('Đã lưu thông tin');
     } catch (err) {
       toast.error(err.message);
-    } finally {
-      setSaving(false);
     }
   };
 
-  const savePw = async (e) => {
-    e.preventDefault();
-    if (pw.newPassword !== pw.confirm) return toast.error('Mật khẩu nhập lại không khớp');
-    setSavingPw(true);
+  const savePw = async (form) => {
     try {
-      await profileApi.changePassword({ oldPassword: pw.oldPassword, newPassword: pw.newPassword });
+      await profileApi.changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword });
       toast.success('Đã đổi mật khẩu');
-      setPw({ oldPassword: '', newPassword: '', confirm: '' });
+      pwForm.reset();
     } catch (err) {
       toast.error(err.message);
-    } finally {
-      setSavingPw(false);
     }
   };
 
@@ -84,54 +88,36 @@ export function ProfilePage() {
         </Panel>
         <div className="flex flex-col gap-6">
           <Panel title="Thông tin cá nhân">
-            <form onSubmit={saveInfo} className="grid gap-4 sm:grid-cols-2">
-              <Field label="Họ và tên" htmlFor="fn">
-                <Input id="fn" value={info.fullName} onChange={(e) => setInfo({ ...info, fullName: e.target.value })} />
+            <form onSubmit={infoForm.handleSubmit(saveInfo)} noValidate className="grid gap-4 sm:grid-cols-2">
+              <Field label="Họ và tên" htmlFor="fn" error={ie.fullName?.message}>
+                <Input id="fn" autoComplete="name" {...infoForm.register('fullName')} />
               </Field>
-              <Field label="Số điện thoại" htmlFor="ph">
-                <Input id="ph" value={info.phone} onChange={(e) => setInfo({ ...info, phone: e.target.value })} />
+              <Field label="Số điện thoại" htmlFor="ph" error={ie.phone?.message}>
+                <Input id="ph" type="tel" autoComplete="tel" {...infoForm.register('phone')} />
               </Field>
               <Field label="Email" hint="Email dùng để đăng nhập, không đổi được" className="sm:col-span-2">
                 <Input value={user.email} disabled />
               </Field>
               <div className="sm:col-span-2">
-                <Button type="submit" loading={saving}>
+                <Button type="submit" loading={infoForm.formState.isSubmitting} disabled={!infoForm.formState.isDirty}>
                   Lưu thông tin
                 </Button>
               </div>
             </form>
           </Panel>
           <Panel title="Đổi mật khẩu">
-            <form onSubmit={savePw} className="grid gap-4 sm:grid-cols-3">
-              <Field label="Mật khẩu hiện tại" htmlFor="op">
-                <Input
-                  id="op"
-                  type="password"
-                  value={pw.oldPassword}
-                  onChange={(e) => setPw({ ...pw, oldPassword: e.target.value })}
-                  autoComplete="current-password"
-                />
+            <form onSubmit={pwForm.handleSubmit(savePw)} noValidate className="grid items-start gap-4 sm:grid-cols-3">
+              <Field label="Mật khẩu hiện tại" htmlFor="op" error={pe.oldPassword?.message}>
+                <Input id="op" type="password" {...pwForm.register('oldPassword')} autoComplete="current-password" />
               </Field>
-              <Field label="Mật khẩu mới" htmlFor="np">
-                <Input
-                  id="np"
-                  type="password"
-                  value={pw.newPassword}
-                  onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
-                  autoComplete="new-password"
-                />
+              <Field label="Mật khẩu mới" htmlFor="np" error={pe.newPassword?.message}>
+                <Input id="np" type="password" {...pwForm.register('newPassword')} autoComplete="new-password" />
               </Field>
-              <Field label="Nhập lại mật khẩu mới" htmlFor="cp">
-                <Input
-                  id="cp"
-                  type="password"
-                  value={pw.confirm}
-                  onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
-                  autoComplete="new-password"
-                />
+              <Field label="Nhập lại mật khẩu mới" htmlFor="cp" error={pe.confirm?.message}>
+                <Input id="cp" type="password" {...pwForm.register('confirm')} autoComplete="new-password" />
               </Field>
               <div className="sm:col-span-3">
-                <Button type="submit" variant="secondary" loading={savingPw} disabled={!pw.oldPassword || pw.newPassword.length < 6}>
+                <Button type="submit" variant="secondary" loading={pwForm.formState.isSubmitting}>
                   Đổi mật khẩu
                 </Button>
               </div>
