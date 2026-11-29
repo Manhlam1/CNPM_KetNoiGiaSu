@@ -4,6 +4,10 @@
 @import "@fontsource/be-vietnam-pro/700.css";
 @import "@fontsource/patrick-hand/400.css";
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Cho phép dùng tiền tố dark: theo class .dark (chưa bật dark mode, để sẵn) */
+@custom-variant dark (&:is(.dark *));
 
 /* ============================================================
    Bảng màu & chữ của TutorHub
@@ -40,6 +44,61 @@
 
   --radius-sm: 6px;
   --radius-md: 10px;
+}
+
+/* ============================================================
+   Token của shadcn/ui, ánh xạ sang bảng màu TutorHub ở trên.
+   Nhờ vậy component shadcn (src/components/ui/*.jsx) tự mang
+   màu mực tím / giấy ô ly thay vì màu xám mặc định của shadcn.
+   Lưu ý: "muted" của TutorHub là màu CHỮ xám, nên trong các file
+   shadcn mình đã đổi bg-muted -> bg-wash.
+   ============================================================ */
+:root {
+  --radius: 0.625rem;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-violet);
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: var(--color-ink);
+  --accent: var(--color-wash);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-redpen);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-violet);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html,

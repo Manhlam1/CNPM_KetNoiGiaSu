@@ -7,7 +7,7 @@ Nền tảng trung gian kết nối học viên với gia sư. Học viên tìm 
 | Thành phần | Công nghệ |
 |---|---|
 | Backend | NestJS 11 (TypeScript), TypeORM, MySQL 8, JWT, Socket.IO, Swagger |
-| Frontend | React 19, Vite, Tailwind CSS v4, React Router, Axios |
+| Frontend | React 19, Vite, Tailwind CSS v4, shadcn/ui (Radix UI), React Router, Axios |
 | Thanh toán | Cổng giả lập (mặc định) hoặc VNPay sandbox |
 | Test | Jest (unit) + Supertest (integration trên MySQL thật) |
 
@@ -202,6 +202,9 @@ tutorhub/
 ├── frontend/src/
 │   ├── api/                         gọi API theo module
 │   ├── components/                  UI dùng chung, layout
+│   │   ├── ui.jsx                   component TutorHub (Button, Modal, Tabs, Table…), dựng trên shadcn
+│   │   └── ui/                      component gốc của shadcn/ui (button, dialog, tabs, table…)
+│   ├── lib/utils.js                 hàm cn() gộp class Tailwind
 │   ├── context/                     đăng nhập, realtime, toast
 │   ├── pages/                       public, auth, app, tutor, admin, payment, dev
 │   └── utils/                       định dạng tiền/giờ, nhãn tiếng Việt
@@ -247,4 +250,91 @@ Danh sách file của từng module: [docs/MODULES.md](docs/MODULES.md).
 ## 13. Bảo mật cấu hình
 
 File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm trong `.gitignore`. Repo chỉ chứa `.env.example`. Trước khi push, chạy `git status` để chắc chắn không có file `.env` nào được thêm vào.
+## 14. Nhật ký thay đổi
+
+### 30/11/2026: Chuyển giao diện sang shadcn/ui
+
+**Đã làm**
+
+- Cài [shadcn/ui](https://github.com/shadcn-ui/ui) cho frontend ở chế độ JavaScript (`components.json` đặt `"tsx": false`). Thêm alias `@` trỏ tới `src/` trong `vite.config.js` và `jsconfig.json`.
+- Thêm thư viện: `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`.
+- Thêm component gốc của shadcn vào `frontend/src/components/ui/`: button, input, textarea, native-select, label, badge, alert, dialog, tabs, table, avatar, card, separator, skeleton, tooltip, dropdown-menu.
+- Viết lại `frontend/src/components/ui.jsx` để dùng các component shadcn bên dưới nhưng **giữ nguyên cách gọi cũ** (`<Button variant="secondary">`, `<Modal open onClose>`, `<Tabs tabs value onChange>`, `<Table columns rows>`…). Vì vậy không phải sửa trang nào trong `pages/`.
+  - `Modal` nay dùng Radix Dialog: khóa focus trong hộp thoại, Esc để đóng, có tiêu đề cho trình đọc màn hình.
+  - `Tabs` dùng Radix Tabs: chuyển tab bằng phím mũi tên.
+  - `Select` vẫn là select gốc của trình duyệt (vẫn dùng `<option>`), chỉ đổi giao diện.
+  - `cx()` nay là `cn()` của shadcn (gộp class Tailwind đúng thứ tự, class truyền sau sẽ thắng).
+- Giữ nhận diện TutorHub (giấy ô ly, mực tím, bút đỏ). Trong `frontend/src/index.css`, các token của shadcn (`--primary`, `--border`, `--ring`…) được ánh xạ sang bảng màu sẵn có, nên component shadcn tự mang màu TutorHub chứ không bị màu xám mặc định. `GradeMark`, `EmptyState` (vở ô ly) và font Be Vietnam Pro / Patrick Hand giữ nguyên.
+- Đã thêm vào component shadcn: nút `variant="ok"` (xanh lá), các tông badge `ok / warn / bad / info / violet / neutral`, chiều cao ô nhập 40px, bo góc 6px như cũ.
+- `npm run build` chạy được. Đã xem thử trang chủ, đăng nhập, đăng ký, tìm gia sư, cùng nút, tab, bảng, hộp thoại.
+
+**Cần làm sau khi kéo code về**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**Lưu ý cho cả nhóm**
+
+- Trang mới có thể dùng thẳng component shadcn, ví dụ `import { Button } from '@/components/ui/button'`. Muốn thêm component khác, chạy `npx shadcn@latest add <tên>` trong thư mục `frontend/`.
+- Trong token của TutorHub, `muted` là màu **chữ** xám. Vì vậy trong các file shadcn, `bg-muted` đã được đổi thành `bg-wash`. Khi thêm component shadcn mới, nhớ đổi tương tự.
+- Bước tiếp theo nên làm: trang chủ, trang tìm gia sư và dashboard dùng thêm `Card` và `Tooltip`. Dark mode, Calendar và kiểm tra form bằng react-hook-form + zod để sau.
+
+### 30/11/2026 (phần 2): Gói nâng cấp giao diện 1
+
+- **Khung chờ (skeleton) thay vòng xoay.** `PageLoader` trong `components/ui.jsx` giờ vẽ khung xám có dạng tiêu đề, ô số liệu và danh sách, nên trang không "nhảy" khi dữ liệu về. Thêm `components/ui/skeleton.jsx`; muốn vẽ khung riêng thì dùng `<Skeleton className="h-4 w-32" />`.
+- **Toast bằng Sonner.** `context/ToastContext.jsx` dùng thư viện `sonner` (toast chuẩn của shadcn): xếp chồng, có nút đóng, vuốt để tắt. Cách gọi giữ nguyên: `const toast = useToast(); toast.success('…')`.
+- **Menu tài khoản dạng dropdown.** Ở `AppLayout`, bấm vào avatar góc phải sẽ ra menu gồm Hồ sơ cá nhân, Ví (gia sư) hoặc Lịch sử thanh toán (học viên), và Đăng xuất.
+- **Hỏi lại trước thao tác tiền.** Thêm `context/ConfirmContext.jsx` với hook `useConfirm()`:
+  ```js
+  const confirm = useConfirm();
+  if (!(await confirm({ title: 'Duyệt rút tiền?', description: '…', confirmText: 'Duyệt', tone: 'ok' }))) return;
+  ```
+  Đã gắn vào: admin duyệt rút tiền (`WithdrawalsPage`) và admin xử lý khiếu nại hoàn tiền hoặc chuyển tiền (`DisputeDetailPage`). Hủy buổi học và xác nhận buổi học vốn đã có hộp thoại riêng.
+- **Tải trang lười (lazy-load).** `App.jsx` dùng `React.lazy` cho từng trang, còn layout dùng `<Suspense>` nên khung trang giữ nguyên khi trang con đang tải. File JS chính giảm từ khoảng **640 KB xuống 360 KB** (gzip từ 193 KB xuống 112 KB).
+- Thêm thư viện `sonner`. Thêm component shadcn `alert-dialog.jsx`, `sonner.jsx`. Sau khi kéo code về, nhớ chạy `npm install` trong `frontend/`.
+
+### 30/11/2026 (phần 3): Làm lại trang chủ và thẻ gia sư
+
+- **Thẻ gia sư mới** `components/TutorCard.jsx`, dạng lưới. Đầu thẻ là mẩu giấy ô ly, avatar "dán" lên trang vở, điểm đánh giá viết tay trong vòng tròn bút đỏ ở góc (gia sư chưa có đánh giá thì ghi "Gia sư mới"). Thẻ còn có môn học, thành phố, hình thức dạy, giờ trống gần nhất, học phí mỗi giờ. Bấm vào chỗ nào trên thẻ cũng mở hồ sơ. Trang tìm gia sư vẫn dùng `TutorRow` dạng danh sách.
+- **Trang chủ** (`pages/public/HomePage.jsx`):
+  - Thêm dải cam kết dưới hero: hoàn 100% nếu hủy trước X giờ, Y giờ để khiếu nại, Z% phí nền tảng. Số liệu lấy từ `/policies` nên admin sửa cấu hình là trang chủ đổi theo.
+  - "Gia sư được chấm điểm cao": 8 thẻ dạng lưới 4 cột (điện thoại chỉ hiện 4 thẻ).
+  - Mục mới "Học với TutorHub trong ba bước", số thứ tự viết tay bằng bút đỏ.
+  - Mục "Tiền học phí luôn ở một trong ba chỗ" chuyển sang 3 thẻ có viền màu tím, xanh, đỏ.
+  - Cuối trang có lời mời gia sư trên nền trang vở ô ly lớn.
+- Đã kiểm tra trên máy tính (1280px) và điện thoại (390px): không bị tràn ngang.
+
+
+
+## 15. Việc nâng cấp tiếp theo
+
+Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ước lượng cho một người: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày trở lên. Làm xong mục nào thì đánh dấu `[x]` và ghi vào mục 14.
+
+**Giao diện và trải nghiệm**
+
+- [ ] **Chọn ngày bằng Calendar** (vừa). Dùng `calendar` và `popover` của shadcn cho trang lịch dạy (`SchedulePage`) và chọn ngày trong `SlotPicker`, thay cho ô nhập ngày của trình duyệt.
+- [ ] **Kiểm tra form bằng react-hook-form + zod** (vừa). Áp dụng cho đăng ký, hồ sơ, hồ sơ gia sư, khiếu nại và rút tiền. Lỗi hiện ngay dưới từng ô, còn các luật (độ dài, số tiền tối thiểu) viết một lần trong schema.
+- [ ] **Dark mode** (vừa). Token đã sẵn trong `index.css`, chỉ cần thêm bảng màu tối dưới class `.dark`, nút chuyển trong menu tài khoản, và lưu lựa chọn vào localStorage. Nhớ chỉnh nền giấy ô ly và điểm bút đỏ cho dễ đọc trên nền tối.
+- [ ] **Bảng dữ liệu xịn hơn** (vừa). Thêm sắp xếp theo cột, tìm nhanh và ô "Hiện 10/20/50 dòng" cho các trang admin (người dùng, buổi học, dòng tiền, rút tiền).
+- [ ] **Trang chi tiết gia sư** (vừa). Làm lại theo phong cách thẻ mới: ảnh lớn, tab Giới thiệu, Lịch trống, Đánh giá, và nút đặt lịch dính ở cạnh màn hình.
+- [ ] **Tooltip và trạng thái trống** (nhỏ). Thêm tooltip cho các nút chỉ có icon (chuông, phân trang, đóng). Thêm minh họa ô ly cho các danh sách đang trống.
+- [ ] **Kiểm tra truy cập (a11y)** (nhỏ). Chạy Lighthouse hoặc axe, sửa độ tương phản chữ xám, nhãn cho icon, thứ tự Tab.
+- [ ] **Tối ưu ảnh đại diện** (nhỏ). Backend resize ảnh khi upload, frontend thêm `loading="lazy"`.
+
+**Chất lượng code**
+
+- [ ] **ESLint + Prettier cho frontend** (nhỏ). Hiện mỗi file mỗi kiểu (dấu chấm phẩy, độ dài dòng). Thêm `npm run lint` và `npm run format`.
+- [ ] **Test frontend bằng Vitest + Testing Library** (vừa). Bắt đầu với `components/ui.jsx` (Button, Modal, Tabs), `utils/format.js`, `ConfirmContext`, rồi đến luồng đặt lịch trong `SlotPicker`.
+- [ ] **Test end-to-end bằng Playwright** (lớn). Chạy kịch bản demo ở mục 4 (học viên đặt lịch, thanh toán, xác nhận; gia sư nhận tiền) để không bị hỏng trước buổi bảo vệ.
+- [ ] **CI trên GitHub Actions** (nhỏ). Mỗi lần push sẽ chạy lint, test backend, build frontend.
+- [ ] **Chuyển frontend sang TypeScript** (lớn, không bắt buộc). Backend đã dùng TS; có thể chuyển dần từng file `.jsx` sang `.tsx`.
+
+**Tính năng**
+
+- [ ] **PWA và thông báo đẩy** (vừa). Cài được lên điện thoại, nhận thông báo khi có tin nhắn hoặc buổi học sắp bắt đầu.
+- [ ] **Đa ngôn ngữ Việt/Anh** (vừa). Gom chữ trong `utils/labels.js` và các trang vào file dịch (react-i18next).
+
 # CNPM_KetNoiGiaSu

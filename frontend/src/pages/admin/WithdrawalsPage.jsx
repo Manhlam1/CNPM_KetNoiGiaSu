@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { adminFinanceApi } from '../../api/paymentApi';
 import { Button, Field, Modal, PageHeader, Pagination, Panel, StatusBadge, Table, Tabs, Textarea } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { dateTime, money } from '../../utils/format';
 import { WITHDRAWAL_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
 export function WithdrawalsPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [status, setStatus] = useState('PENDING');
   const [page, setPage] = useState(1);
   const [reject, setReject] = useState(null);
@@ -16,6 +18,13 @@ export function WithdrawalsPage() {
   const { data, loading, reload } = useAsync(() => adminFinanceApi.withdrawals({ status, page, size: 15 }), [status, page]);
 
   const approve = async (w) => {
+    const ok = await confirm({
+      title: `Duyệt rút ${money(w.amount)}?`,
+      description: `Tiền sẽ được chuyển cho ${w.tutorName}. Thao tác này không hoàn tác được.`,
+      confirmText: 'Duyệt rút tiền',
+      tone: 'ok',
+    });
+    if (!ok) return;
     setBusy(w.id);
     try {
       await adminFinanceApi.approveWithdrawal(w.id);

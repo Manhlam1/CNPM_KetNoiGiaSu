@@ -1,7 +1,8 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
-import { Avatar, Button, cx } from '../ui';
+import { Avatar, Button, PageLoader, cx } from '../ui';
 
 const navCls = ({ isActive }) => cx('rounded px-3 py-2 text-[15px]', isActive ? 'font-semibold text-violet' : 'text-ink-soft hover:text-ink');
 
@@ -46,7 +47,10 @@ export function PublicLayout() {
         </nav>
       </header>
       <main className="flex-1">
-        <Outlet />
+        {/* Giữ khung trang khi trang con đang tải lười */}
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">

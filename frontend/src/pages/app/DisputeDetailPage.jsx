@@ -5,6 +5,7 @@ import { disputeApi } from '../../api/disputeApi';
 import { Alert, Button, Field, PageHeader, PageLoader, Panel, StatusBadge, Textarea, cx } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { dateTime, lessonTime, money, time } from '../../utils/format';
 import { BOOKING_STATUS, DISPUTE_CATEGORY, DISPUTE_STATUS, ESCROW_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
@@ -14,6 +15,7 @@ export function DisputeDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const { data: d, loading, error, setData } = useAsync(() => disputeApi.detail(id), [id]);
   const [response, setResponse] = useState('');
   const [decision, setDecision] = useState('REFUND');
@@ -134,7 +136,18 @@ export function DisputeDetailPage() {
                   <Textarea id="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="Căn cứ quyết định…" />
                 </Field>
                 <div>
-                  <Button variant={decision === 'REFUND' ? 'danger' : 'ok'} loading={busy} disabled={note.trim().length < 5} onClick={() => run(() => disputeApi.resolve(d.id, decision, note.trim()), 'Đã xử lý khiếu nại')}>
+                  <Button variant={decision === 'REFUND' ? 'danger' : 'ok'} loading={busy} disabled={note.trim().length < 5} onClick={async () => {
+                      const refund = decision === 'REFUND';
+                      const ok = await confirm({
+                        title: refund ? 'Hoàn tiền cho học viên?' : 'Chuyển tiền cho gia sư?',
+                        description: refund
+                          ? `Học viên nhận lại ${money(d.payment?.amount)}. Khiếu nại sẽ đóng và không mở lại được.`
+                          : 'Gia sư nhận học phí sau khi trừ hoa hồng. Khiếu nại sẽ đóng và không mở lại được.',
+                        confirmText: refund ? 'Hoàn tiền' : 'Chuyển tiền',
+                        tone: refund ? 'danger' : 'ok',
+                      });
+                      if (ok) run(() => disputeApi.resolve(d.id, decision, note.trim()), 'Đã xử lý khiếu nại');
+                    }}>
                     {decision === 'REFUND' ? 'Hoàn tiền cho học viên' : 'Chuyển tiền cho gia sư'}
                   </Button>
                 </div>

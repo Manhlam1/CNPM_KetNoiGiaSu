@@ -1,13 +1,21 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Suspense, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { ChevronDown, LogOut, Menu, UserRound, Wallet, CreditCard, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../context/RealtimeContext';
 import { ROLE } from '../../utils/labels';
 import { Logo } from '../Logo';
-import { Avatar, cx } from '../ui';
+import { Avatar, PageLoader, cx } from '../ui';
 import { NAV } from './navigation';
 import { NotificationBell } from '../NotificationBell';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 
 /** Khung sau đăng nhập: thanh bên theo vai trò + nội dung */
 export function AppLayout() {
@@ -58,20 +66,54 @@ export function AppLayout() {
         <Logo to="/" />
         <div className="ml-auto flex items-center gap-2">
           <NotificationBell />
-          <div className="hidden items-center gap-2 sm:flex">
-            <Avatar name={user?.fullName} url={user?.avatarUrl} size={32} />
-            <div className="leading-tight">
-              <div className="text-sm font-medium">{user?.fullName}</div>
-              <div className="text-xs text-muted">{ROLE[user?.role]}</div>
-            </div>
-          </div>
-          <button onClick={doLogout} className="ml-1 flex items-center gap-1.5 rounded px-2 py-1.5 text-sm text-ink-soft hover:bg-wash hover:text-ink">
-            <LogOut className="size-4" /> <span className="hidden sm:inline">Đăng xuất</span>
-          </button>
+          {/* Menu tài khoản: bấm avatar để mở */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-2 rounded-[var(--radius-sm)] px-1.5 py-1 text-left hover:bg-wash data-[state=open]:bg-wash">
+              <Avatar name={user?.fullName} url={user?.avatarUrl} size={32} />
+              <div className="hidden leading-tight sm:block">
+                <div className="text-sm font-medium">{user?.fullName}</div>
+                <div className="text-xs text-muted">{ROLE[user?.role]}</div>
+              </div>
+              <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden />
+              <span className="sr-only">Mở menu tài khoản</span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="font-normal">
+                <div className="truncate text-sm font-medium">{user?.fullName}</div>
+                <div className="truncate text-xs text-muted">{user?.email}</div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link to="/app/profile">
+                  <UserRound /> Hồ sơ cá nhân
+                </Link>
+              </DropdownMenuItem>
+              {user?.role === 'TUTOR' && (
+                <DropdownMenuItem asChild>
+                  <Link to="/app/wallet">
+                    <Wallet /> Ví của tôi
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {user?.role === 'STUDENT' && (
+                <DropdownMenuItem asChild>
+                  <Link to="/app/payments">
+                    <CreditCard /> Lịch sử thanh toán
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={doLogout}>
+                <LogOut /> Đăng xuất
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
       <div className="flex">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line bg-white lg:block">{sidebar}</aside>
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line bg-white lg:block">
+          {sidebar}
+        </aside>
         {open && (
           <div className="fixed inset-0 z-50 bg-ink/40 lg:hidden" onClick={() => setOpen(false)}>
             <aside className="h-full w-72 overflow-y-auto bg-white" onClick={(e) => e.stopPropagation()}>
@@ -87,7 +129,10 @@ export function AppLayout() {
         )}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-6xl">
-            <Outlet />
+            {/* Giữ khung trang khi trang con đang tải lười */}
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

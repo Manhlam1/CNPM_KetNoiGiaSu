@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, MessagesSquare, CalendarCheck, BadgeCheck, ArrowRight } from 'lucide-react';
 import { publicApi } from '../../api/accountApi';
 import { tutorApi } from '../../api/tutorApi';
-import { TutorRow } from '../../components/TutorRow';
+import { TutorCard } from '../../components/TutorCard';
 import { Button, Field, Select } from '../../components/ui';
+import { Card } from '../../components/ui/card';
 import { money } from '../../utils/format';
 import { useAsync } from '../../utils/useAsync';
 import { useMeta } from '../../utils/useMeta';
@@ -52,11 +53,45 @@ function EscrowSlip({ commission }) {
   );
 }
 
+const STEPS = [
+  { icon: Search, title: 'Tìm và hỏi trước', note: 'Lọc theo môn, khu vực, học phí. Nhắn tin hỏi gia sư trước khi đặt, không mất phí.' },
+  { icon: CalendarCheck, title: 'Chọn giờ, thanh toán', note: 'Chọn một khung giờ trống trong lịch của gia sư. Học phí được TutorHub giữ hộ.' },
+  { icon: BadgeCheck, title: 'Học xong, bạn xác nhận', note: 'Bấm "Xác nhận hoàn tất" thì gia sư mới nhận tiền. Có vấn đề thì mở khiếu nại.' },
+];
+
+/** Ba bước, đánh số bằng nét bút đỏ viết tay */
+function HowItWorks() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-14">
+      <h2 className="text-2xl font-bold">Học với TutorHub trong ba bước</h2>
+      <ol className="mt-8 grid gap-8 md:grid-cols-3">
+        {STEPS.map((st, i) => {
+          const Icon = st.icon;
+          return (
+            <li key={st.title} className="relative">
+              <span aria-hidden className="font-[family-name:var(--font-hand)] text-5xl leading-none text-redpen">
+                {i + 1}.
+              </span>
+              {i < STEPS.length - 1 && (
+                <ArrowRight aria-hidden className="absolute right-2 top-3 hidden size-6 text-line md:block" />
+              )}
+              <h3 className="mt-3 flex items-center gap-2 text-lg font-semibold">
+                <Icon className="size-5 text-violet" aria-hidden /> {st.title}
+              </h3>
+              <p className="mt-1 text-ink-soft">{st.note}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 export function HomePage() {
   const navigate = useNavigate();
   const { data: meta } = useMeta();
   const { data: policies } = useAsync(() => publicApi.policies(), []);
-  const { data: featured } = useAsync(() => tutorApi.search({ sort: 'rating', size: 4 }), []);
+  const { data: featured } = useAsync(() => tutorApi.search({ sort: 'rating', size: 8 }), []);
   const [form, setForm] = useState({ subjectId: '', city: '', maxPrice: '' });
   const commission = policies?.commissionPercent ?? 10;
 
@@ -127,52 +162,88 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Dải cam kết: số liệu lấy từ cấu hình hệ thống */}
+      <section className="border-b border-line bg-white">
+        <dl className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:grid-cols-3">
+          {[
+            [`${policies?.fullRefundHours ?? 24} giờ`, 'hủy trước giờ học được hoàn 100%'],
+            [`${policies?.autoReleaseHours ?? 48} giờ`, 'để bạn khiếu nại trước khi tiền tới gia sư'],
+            [`${commission}%`, 'phí nền tảng, trừ vào phần gia sư nhận'],
+          ].map(([v, l]) => (
+            <div key={l} className="flex items-baseline gap-3">
+              <dt className="tabular shrink-0 text-2xl font-bold text-violet">{v}</dt>
+              <dd className="text-ink-soft">{l}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       {featured?.items?.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-14">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-bold">Gia sư được học viên chấm điểm cao</h2>
-            <Link to="/tutors" className="text-violet hover:underline">
-              Xem tất cả gia sư
+        <section className="mx-auto max-w-6xl px-4 pt-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold">Gia sư được học viên chấm điểm cao</h2>
+              <p className="mt-1 text-ink-soft">Điểm bút đỏ là điểm trung bình học viên chấm sau mỗi buổi học.</p>
+            </div>
+            <Link to="/tutors" className="inline-flex items-center gap-1 font-medium text-violet hover:underline">
+              Xem tất cả gia sư <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="rounded-[var(--radius-md)] border border-line bg-white">
-            {featured.items.map((t) => (
-              <TutorRow key={t.id} t={t} />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.items.map((t, i) => (
+              // Điện thoại chỉ hiện 4 thẻ đầu cho gọn
+              <div key={t.id} className={i >= 4 ? 'hidden sm:grid' : 'grid'}>
+                <TutorCard t={t} />
+              </div>
             ))}
           </div>
         </section>
       )}
 
+      <HowItWorks />
+
       <section id="giu-tien" className="border-t border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <h2 className="max-w-2xl text-2xl font-bold">Tiền học phí của bạn luôn ở một trong ba chỗ</h2>
           <p className="mt-2 max-w-2xl text-ink-soft">Bạn xem được trạng thái này trên từng buổi học, từ lúc thanh toán tới lúc gia sư nhận tiền.</p>
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
-            <div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-violet p-5 shadow-none">
               <h3 className="text-lg font-semibold text-violet">TutorHub đang giữ</h3>
               <p className="mt-1 text-ink-soft">
                 Từ lúc bạn thanh toán tới khi buổi học xong. Hủy trước giờ học ít nhất {policies?.fullRefundHours ?? 24} giờ thì được hoàn đủ 100%.
               </p>
-            </div>
-            <div>
+            </Card>
+            <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-ok p-5 shadow-none">
               <h3 className="text-lg font-semibold text-ok">Đã chuyển cho gia sư</h3>
               <p className="mt-1 text-ink-soft">
                 Khi bạn bấm xác nhận hoàn tất, hoặc sau {policies?.autoReleaseHours ?? 48} giờ kể từ khi buổi học kết thúc mà bạn không khiếu nại. Gia sư nhận học phí trừ {commission}% phí nền tảng.
               </p>
-            </div>
-            <div>
+            </Card>
+            <Card className="gap-0 rounded-[var(--radius-md)] border-t-4 border-t-redpen p-5 shadow-none">
               <h3 className="text-lg font-semibold text-redpen">Đóng băng hoặc hoàn lại cho bạn</h3>
               <p className="mt-1 text-ink-soft">
                 Buổi học có vấn đề, bạn mở khiếu nại trong {policies?.autoReleaseHours ?? 48} giờ. Tiền bị đóng băng, quản trị viên xem tin nhắn và bằng chứng rồi quyết định giải ngân hay hoàn tiền.
               </p>
-            </div>
+            </Card>
           </div>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button to="/tutors" size="lg">
-              Tìm gia sư
-            </Button>
-            <Button to="/register" size="lg" variant="secondary">
+        </div>
+      </section>
+
+      {/* Lời mời gia sư: một trang vở ô ly lớn */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <div className="oly-paper grid items-center gap-6 rounded-[var(--radius-md)] border border-line px-6 py-10 pl-16 md:grid-cols-[1fr_auto]">
+          <div>
+            <p className="font-[family-name:var(--font-hand)] text-3xl leading-tight text-ink sm:text-4xl">Bạn dạy giỏi? Mở lớp trên TutorHub.</p>
+            <p className="mt-2 max-w-xl text-ink-soft">
+              Tự đặt học phí và lịch trống. Học viên thanh toán trước nên bạn không lo bị "bùng" tiền, dạy xong là tiền về ví.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button to="/register" size="lg">
               Đăng ký làm gia sư
+            </Button>
+            <Button to="/tutors" size="lg" variant="secondary">
+              Tìm gia sư
             </Button>
           </div>
         </div>
