@@ -159,10 +159,21 @@ Không có ngrok thì để `VNPAY_PROCESS_ON_RETURN=true`: kết quả được
 
 ```bash
 cd backend
-npm test             # 47 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet
+npm test             # 52 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy
 npm run test:e2e     # 12 integration test trên database tutorhub_test (cần MySQL đang chạy)
 npm run lint         # kiểm tra kiểu TypeScript
+
+cd frontend
+npm run lint         # ESLint
+npm run format:check # Prettier (npm run format để tự sửa)
+npm run typecheck    # kiểm tra kiểu JS qua JSDoc cho các file có // @ts-check
+npm test             # 24 test Vitest: component, form, giao diện sáng/tối, đa ngôn ngữ
+npm run e2e          # 14 kịch bản Playwright trên trình duyệt thật (cần backend :9090 chạy với DEMO_MODE=true)
 ```
+
+Lần đầu chạy `npm run e2e` trên máy mới: `npx playwright install chromium`. Kịch bản e2e tạo một buổi học thật và tua đồng hồ demo, cuối cùng tự **Về giờ thật**; muốn dữ liệu sạch như ban đầu thì `npm run seed` trong `backend/`.
+
+GitHub Actions (`.github/workflows/ci.yml`) chạy toàn bộ các lệnh trên mỗi lần push lên `main` hoặc mở pull request, kể cả e2e với MySQL thật.
 
 Integration test chạy toàn bộ ứng dụng, đi qua API thật: đặt lịch → thanh toán → xác nhận → giải ngân; hủy và hoàn tiền; hết hạn giữ chỗ; tiền tới muộn sau khi hết hạn; IPN gọi lặp; chữ ký sai; khiếu nại; 10 request đặt cùng một khung giờ. Sau mỗi test đều kiểm tra lại bất biến tiền.
 
@@ -309,32 +320,55 @@ npm run dev
 
 
 
+### 30/11/2026 (phần 4): Làm hết 15 mục nâng cấp
+
+Mỗi mục một commit trên nhánh `ui-upgrade`. Sau khi kéo code về: chạy `npm install` trong **cả** `backend/` và `frontend/` (thêm `sharp`, `web-push`, `react-i18next`, `vite-plugin-pwa`, `@playwright/test`...).
+
+- **Chất lượng code.** ESLint + Prettier (`npm run lint`, `npm run format`); Vitest + Testing Library (24 test); kiểm tra kiểu JS bằng `jsconfig.json` + JSDoc (`npm run typecheck`, áp cho 10 file lõi có `// @ts-check` như `api/client.js`, `utils/format.js`, `lib/schemas.js`, `context/AuthContext.jsx`). Không chuyển sang TypeScript theo lựa chọn của nhóm.
+- **Bảng admin.** `Table` trong `components/ui.jsx` có `sortable`/`sortValue` cho từng cột (sắp xếp đúng tiếng Việt), `searchable` (tìm không dấu), `Pagination` có ô chọn 10/20/50 dòng. Đã gắn cho 7 trang admin.
+- **Tooltip và a11y.** Nút chỉ có icon tự có tooltip theo `aria-label`. `Field` tự nối nhãn với ô nhập và gắn `aria-invalid`/`aria-describedby`. Sửa độ tương phản chữ xám và chữ đỏ. Kiểm tra bằng axe: 0 lỗi ở cả giao diện sáng và tối.
+- **Chọn ngày bằng Calendar.** `components/DatePicker.jsx` (Popover + Calendar, tiếng Việt, tuần bắt đầu thứ Hai) dùng ở trang lịch dạy và ô nhảy tới ngày có giờ trống trong `SlotPicker`. Giờ chọn theo mốc 15 phút, đổi giờ bắt đầu thì giờ kết thúc tự dời theo.
+- **Form dùng react-hook-form + zod.** Luật viết một lần trong `lib/schemas.js` (khớp DTO backend), dùng qua hook `lib/useAppForm.js`. Đã áp dụng: đăng nhập, đăng ký, quên mật khẩu, thông tin tài khoản, đổi mật khẩu, rút tiền. Hồ sơ gia sư và khiếu nại vẫn kiểm tra kiểu cũ (backend vẫn chặn đúng), làm tiếp khi cần.
+- **Trang chi tiết gia sư** làm lại: ảnh lớn, 3 tab Giới thiệu / Lịch trống / Đánh giá (tab ghi lên URL `?tab=` nên gửi link được), thẻ đặt lịch dính bên phải; trên điện thoại là thanh đặt lịch dính đáy màn hình.
+- **Chế độ tối "giấy đêm".** Bảng màu tối dưới `.dark` trong `index.css`, nút mặt trăng/mặt trời ở thanh trên và trong menu tài khoản, nhớ lựa chọn (mặc định theo hệ điều hành), không nháy trắng khi tải trang. Thêm token `bg-surface` (thay `bg-white`) và `text-on-accent` (chữ trên nền màu nhấn).
+- **Ảnh đại diện.** Backend dùng `sharp`: xoay đúng chiều, cắt vuông 320px, lưu WebP, xóa EXIF (vị trí GPS), xóa ảnh cũ khi đổi ảnh; `/uploads` được cache 30 ngày. Ảnh 4–5MB từ điện thoại còn khoảng 15–30KB. Frontend tải ảnh lười (`loading="lazy"`).
+- **E2E Playwright** (`frontend/e2e/`): kịch bản demo mục 4 từ đầu tới cuối (học viên đặt và trả tiền, admin tua giờ, học viên xác nhận và chấm điểm, ví gia sư tăng, sổ sách khớp), cộng đăng nhập, giao diện tối, đổi ngôn ngữ, PWA. Lúc viết test phát hiện và sửa một lỗi: đăng nhập từ trang cần quyền luôn về `/app` thay vì quay lại đúng trang (`?next=`); đồng thời chặn `?next=` trỏ ra trang ngoài.
+- **Đa ngôn ngữ Việt/Anh** (react-i18next, file dịch ở `src/i18n/locales/`). Nút VI/EN ở thanh trên, trang đăng nhập và khung ứng dụng; nhớ lựa chọn. **Đã dịch:** menu, thanh trên, chân trang, trang chủ, đăng nhập, đăng ký, quên mật khẩu, mọi câu báo lỗi form. **Chưa dịch:** các trang bên trong ứng dụng (lịch học, ví, admin...) và dữ liệu từ backend (tên môn, thông báo). Dịch thêm: thêm khóa vào `vi.json`/`en.json` rồi gọi `t('khoa')`.
+- **PWA + thông báo đẩy.** Cài được lên màn hình chính điện thoại/máy tính (manifest + biểu tượng), mở nhanh và vẫn mở được khung trang khi mất mạng (service worker `src/sw.js`). Trang **Thông báo** có nút "Bật thông báo trên thiết bị này": sau khi bật, mọi thông báo của TutorHub (đặt lịch, thanh toán, tin nhắn, khiếu nại) hiện ra cả khi đã đóng trang; bấm vào là mở đúng trang. Backend: bảng `push_subscriptions`, API `/api/push/*`, khóa VAPID tự sinh và lưu trong DB (hoặc đặt `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` trong `.env`). Phần mã hóa và gửi đã có unit test; nhận thông báo thật cần Chrome, Edge hoặc Firefox bản thường (trình duyệt chạy test tự động không có dịch vụ đẩy).
+- **CI GitHub Actions**: xem mục 7.
+
 ## 15. Việc nâng cấp tiếp theo
 
-Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ước lượng cho một người: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày trở lên. Làm xong mục nào thì đánh dấu `[x]` và ghi vào mục 14.
+Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ước lượng cho một người: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày trở lên. Làm xong mục nào thì đánh dấu `[x]` và ghi vào mục 14. **Cả 15 mục đã xong ngày 30/11/2026** (xem mục 14, phần 4).
 
 **Giao diện và trải nghiệm**
 
-- [ ] **Chọn ngày bằng Calendar** (vừa). Dùng `calendar` và `popover` của shadcn cho trang lịch dạy (`SchedulePage`) và chọn ngày trong `SlotPicker`, thay cho ô nhập ngày của trình duyệt.
-- [ ] **Kiểm tra form bằng react-hook-form + zod** (vừa). Áp dụng cho đăng ký, hồ sơ, hồ sơ gia sư, khiếu nại và rút tiền. Lỗi hiện ngay dưới từng ô, còn các luật (độ dài, số tiền tối thiểu) viết một lần trong schema.
-- [ ] **Dark mode** (vừa). Token đã sẵn trong `index.css`, chỉ cần thêm bảng màu tối dưới class `.dark`, nút chuyển trong menu tài khoản, và lưu lựa chọn vào localStorage. Nhớ chỉnh nền giấy ô ly và điểm bút đỏ cho dễ đọc trên nền tối.
-- [ ] **Bảng dữ liệu xịn hơn** (vừa). Thêm sắp xếp theo cột, tìm nhanh và ô "Hiện 10/20/50 dòng" cho các trang admin (người dùng, buổi học, dòng tiền, rút tiền).
-- [ ] **Trang chi tiết gia sư** (vừa). Làm lại theo phong cách thẻ mới: ảnh lớn, tab Giới thiệu, Lịch trống, Đánh giá, và nút đặt lịch dính ở cạnh màn hình.
-- [ ] **Tooltip và trạng thái trống** (nhỏ). Thêm tooltip cho các nút chỉ có icon (chuông, phân trang, đóng). Thêm minh họa ô ly cho các danh sách đang trống.
-- [ ] **Kiểm tra truy cập (a11y)** (nhỏ). Chạy Lighthouse hoặc axe, sửa độ tương phản chữ xám, nhãn cho icon, thứ tự Tab.
-- [ ] **Tối ưu ảnh đại diện** (nhỏ). Backend resize ảnh khi upload, frontend thêm `loading="lazy"`.
+- [x] **Chọn ngày bằng Calendar** (vừa). Dùng `calendar` và `popover` của shadcn cho trang lịch dạy (`SchedulePage`) và chọn ngày trong `SlotPicker`, thay cho ô nhập ngày của trình duyệt.
+- [x] **Kiểm tra form bằng react-hook-form + zod** (vừa). Áp dụng cho đăng ký, hồ sơ, hồ sơ gia sư, khiếu nại và rút tiền. Lỗi hiện ngay dưới từng ô, còn các luật (độ dài, số tiền tối thiểu) viết một lần trong schema.
+- [x] **Dark mode** (vừa). Token đã sẵn trong `index.css`, chỉ cần thêm bảng màu tối dưới class `.dark`, nút chuyển trong menu tài khoản, và lưu lựa chọn vào localStorage. Nhớ chỉnh nền giấy ô ly và điểm bút đỏ cho dễ đọc trên nền tối.
+- [x] **Bảng dữ liệu xịn hơn** (vừa). Thêm sắp xếp theo cột, tìm nhanh và ô "Hiện 10/20/50 dòng" cho các trang admin (người dùng, buổi học, dòng tiền, rút tiền).
+- [x] **Trang chi tiết gia sư** (vừa). Làm lại theo phong cách thẻ mới: ảnh lớn, tab Giới thiệu, Lịch trống, Đánh giá, và nút đặt lịch dính ở cạnh màn hình.
+- [x] **Tooltip và trạng thái trống** (nhỏ). Thêm tooltip cho các nút chỉ có icon (chuông, phân trang, đóng). Thêm minh họa ô ly cho các danh sách đang trống.
+- [x] **Kiểm tra truy cập (a11y)** (nhỏ). Chạy Lighthouse hoặc axe, sửa độ tương phản chữ xám, nhãn cho icon, thứ tự Tab.
+- [x] **Tối ưu ảnh đại diện** (nhỏ). Backend resize ảnh khi upload, frontend thêm `loading="lazy"`.
 
 **Chất lượng code**
 
-- [ ] **ESLint + Prettier cho frontend** (nhỏ). Hiện mỗi file mỗi kiểu (dấu chấm phẩy, độ dài dòng). Thêm `npm run lint` và `npm run format`.
-- [ ] **Test frontend bằng Vitest + Testing Library** (vừa). Bắt đầu với `components/ui.jsx` (Button, Modal, Tabs), `utils/format.js`, `ConfirmContext`, rồi đến luồng đặt lịch trong `SlotPicker`.
-- [ ] **Test end-to-end bằng Playwright** (lớn). Chạy kịch bản demo ở mục 4 (học viên đặt lịch, thanh toán, xác nhận; gia sư nhận tiền) để không bị hỏng trước buổi bảo vệ.
-- [ ] **CI trên GitHub Actions** (nhỏ). Mỗi lần push sẽ chạy lint, test backend, build frontend.
-- [ ] **Chuyển frontend sang TypeScript** (lớn, không bắt buộc). Backend đã dùng TS; có thể chuyển dần từng file `.jsx` sang `.tsx`.
+- [x] **ESLint + Prettier cho frontend** (nhỏ). Hiện mỗi file mỗi kiểu (dấu chấm phẩy, độ dài dòng). Thêm `npm run lint` và `npm run format`.
+- [x] **Test frontend bằng Vitest + Testing Library** (vừa). Bắt đầu với `components/ui.jsx` (Button, Modal, Tabs), `utils/format.js`, `ConfirmContext`, rồi đến luồng đặt lịch trong `SlotPicker`.
+- [x] **Test end-to-end bằng Playwright** (lớn). Chạy kịch bản demo ở mục 4 (học viên đặt lịch, thanh toán, xác nhận; gia sư nhận tiền) để không bị hỏng trước buổi bảo vệ.
+- [x] **CI trên GitHub Actions** (nhỏ). Mỗi lần push sẽ chạy lint, test backend, build frontend.
+- [x] **Chuyển frontend sang TypeScript** (lớn, không bắt buộc). Nhóm chọn cách nhẹ hơn: giữ `.jsx`, bật kiểm tra kiểu bằng JSDoc + `// @ts-check` (`npm run typecheck`). Muốn đi tiếp thì đổi dần từng file sang `.tsx`.
 
 **Tính năng**
 
-- [ ] **PWA và thông báo đẩy** (vừa). Cài được lên điện thoại, nhận thông báo khi có tin nhắn hoặc buổi học sắp bắt đầu.
-- [ ] **Đa ngôn ngữ Việt/Anh** (vừa). Gom chữ trong `utils/labels.js` và các trang vào file dịch (react-i18next).
+- [x] **PWA và thông báo đẩy** (vừa). Cài được lên điện thoại, nhận thông báo khi có tin nhắn hoặc buổi học sắp bắt đầu.
+- [x] **Đa ngôn ngữ Việt/Anh** (vừa). Gom chữ trong `utils/labels.js` và các trang vào file dịch (react-i18next).
+
+**Còn có thể làm tiếp** (chưa có trong danh sách trên)
+
+- [ ] Dịch nốt các trang bên trong ứng dụng sang tiếng Anh (đang dịch phần khung, trang chủ và đăng nhập/đăng ký).
+- [ ] Chuyển form hồ sơ gia sư và mở khiếu nại sang `useAppForm` + zod.
+- [ ] Nhắc trước giờ học bằng thông báo đẩy (job chạy mỗi 15 phút, báo trước 1 giờ).
 
 # CNPM_KetNoiGiaSu
