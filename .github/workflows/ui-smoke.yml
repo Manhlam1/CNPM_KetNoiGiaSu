@@ -61,8 +61,9 @@ jobs:
       - name: Print screenshots (base64)
         if: always()
         run: |
+          pip install -q pillow
           for f in shots/*.png; do
-            convert "$f" -resize 540x -quality 70 "${f%.png}.jpg"
+            python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((540,1200));im.save(sys.argv[2],quality=72)" "$f" "${f%.png}.jpg"
             echo "=====BEGIN $(basename ${f%.png}).jpg"
             base64 -w0 "${f%.png}.jpg"; echo
             echo "=====END"
