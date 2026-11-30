@@ -8,6 +8,10 @@ import { forbidden, unauthorized } from '../app.exception';
 import { IS_PUBLIC_KEY } from '../decorators';
 import { UserStatus } from '../enums';
 
+/** Token cũ (trước khi có claim "tv") coi như phiên bản 0 để không đá người dùng ra khi vừa cập nhật */
+export const isTokenVersionCurrent = (payload: { tv?: number }, user: { tokenVersion?: number | null }) =>
+  Number(payload?.tv ?? 0) === Number(user.tokenVersion ?? 0);
+
 /**
  * Guard toàn cục: đọc header "Authorization: Bearer <token>", kiểm tra JWT,
  * nạp user từ DB (để tài khoản bị khóa/xóa mất quyền ngay lập tức).
@@ -43,6 +47,11 @@ export class JwtAuthGuard implements CanActivate {
     if (!user) {
       if (isPublic) return true;
       throw unauthorized('Tài khoản không tồn tại', 'TOKEN_INVALID');
+    }
+    // Token phát hành trước lần đổi/đặt lại mật khẩu gần nhất thì không dùng được nữa
+    if (!isTokenVersionCurrent(payload, user)) {
+      if (isPublic) return true;
+      throw unauthorized('Mật khẩu đã được đổi, vui lòng đăng nhập lại', 'TOKEN_REVOKED');
     }
     if (user.status === UserStatus.LOCKED && !isPublic) {
       throw forbidden('Tài khoản đã bị khóa', 'ACCOUNT_LOCKED');

@@ -6,7 +6,7 @@ import { IsEnum, IsInt, IsOptional, IsString, Length } from 'class-validator';
 import { Audit, AuthUser, CurrentUser, Roles } from '../../common/decorators';
 import { DisputeCategory, DisputeDecision, DisputeStatus, Role } from '../../common/enums';
 import { PageQueryDto } from '../../common/pagination';
-import { publicUrl, uploadOptions } from '../../common/upload';
+import { publicUrl, uploadOptions, VerifyUploads } from '../../common/upload';
 import { DisputesService } from './disputes.service';
 
 class OpenDisputeDto {
@@ -35,7 +35,7 @@ export class DisputesController {
   @Roles(Role.STUDENT)
   @Post('disputes')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FilesInterceptor('files', 3, uploadOptions('evidence')))
+  @UseInterceptors(FilesInterceptor('files', 3, uploadOptions('evidence')), VerifyUploads)
   open(@CurrentUser() u: AuthUser, @Body() dto: OpenDisputeDto, @UploadedFiles() files: Express.Multer.File[] = []) {
     return this.disputes.open(u, dto, (files || []).map((f) => publicUrl('evidence', f.filename)));
   }

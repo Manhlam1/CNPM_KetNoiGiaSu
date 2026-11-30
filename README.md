@@ -25,6 +25,8 @@ cp .env.example .env        # Windows: copy .env.example .env
 docker compose up --build
 ```
 
+> **Bắt buộc đổi `JWT_SECRET`.** Backend trong Docker chạy với `NODE_ENV=production` và sẽ **dừng ngay khi khởi động** nếu `JWT_SECRET` trống, ngắn hơn 32 ký tự hoặc vẫn là giá trị mẫu. Tạo khóa: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` rồi dán vào `.env`.
+
 | Địa chỉ | Nội dung |
 |---|---|
 | http://localhost:5173 | Web |
@@ -159,8 +161,8 @@ Không có ngrok thì để `VNPAY_PROCESS_ON_RETURN=true`: kết quả được
 
 ```bash
 cd backend
-npm test             # 52 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy
-npm run test:e2e     # 12 integration test trên database tutorhub_test (cần MySQL đang chạy)
+npm test             # 60 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy, cấu hình, upload
+npm run test:e2e     # 16 integration test trên database tutorhub_test (cần MySQL đang chạy)
 npm run lint         # kiểm tra kiểu TypeScript
 
 cd frontend
@@ -265,7 +267,7 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 
 ### Tổng hợp nhanh: đã nâng cấp những gì (30/11/2026)
 
-Đọc bảng này trước; chi tiết từng phần ở các mục "30/11/2026" bên dưới.
+Đọc bảng này trước (20 dòng); chi tiết từng phần ở các mục "30/11/2026" bên dưới.
 
 | # | Nâng cấp | Thấy ở đâu / dùng thế nào | File chính |
 |---|----------|---------------------------|-----------|
@@ -288,8 +290,9 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 | 17 | **Test frontend**: 24 test Vitest + 14 kịch bản e2e Playwright | `npm test`, `npm run e2e` | `frontend/src/**/*.test.*`, `frontend/e2e/` |
 | 18 | **CI GitHub Actions** chạy lint, test backend + frontend, e2e mỗi lần push | Tab Actions trên GitHub | `.github/workflows/ci.yml` |
 | 19 | **Sửa lỗi**: đăng nhập xong quay lại đúng trang đang mở dở (`?next=`), chặn `?next=` trỏ ra trang ngoài | Mở `/app/bookings` khi chưa đăng nhập | `components/RequireAuth.jsx` |
+| 20 | **Bảo mật backend**: giới hạn số lần đăng nhập/OTP, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đổi mật khẩu thì đăng xuất máy khác, kiểm tra file upload thật | Sai mật khẩu quá 10 lần/phút bị chặn 1 phút; đổi mật khẩu ở trang Tài khoản | backend `common/guards/app-throttler.guard.ts`, `common/upload.ts`, `main.ts` (xem phần 5) |
 
-Backend thay đổi ít: thêm xử lý ảnh đại diện (`sharp`), thông báo đẩy (`web-push`, bảng `push_subscriptions`, API `/api/push/*`), cache `/uploads`, thêm 5 unit test. Không đổi API cũ, không đổi bảng cũ.
+Backend: thêm xử lý ảnh đại diện (`sharp`), thông báo đẩy (`web-push`, bảng `push_subscriptions`, API `/api/push/*`), cache `/uploads`. Thêm **4 lớp bảo mật** (giới hạn số lần gọi API, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đăng xuất phiên cũ khi đổi mật khẩu, kiểm tra nội dung file upload): xem phần 5 bên dưới. API cũ giữ nguyên; bảng `users` thêm cột `tokenVersion`; `PUT /api/me/password` trả thêm token mới.
 
 ### 30/11/2026: Chuyển giao diện sang shadcn/ui
 
@@ -365,6 +368,20 @@ Mỗi mục một commit trên nhánh `ui-upgrade`. Sau khi kéo code về: ch�
 - **PWA + thông báo đẩy.** Cài được lên màn hình chính điện thoại/máy tính (manifest + biểu tượng), mở nhanh và vẫn mở được khung trang khi mất mạng (service worker `src/sw.js`). Trang **Thông báo** có nút "Bật thông báo trên thiết bị này": sau khi bật, mọi thông báo của TutorHub (đặt lịch, thanh toán, tin nhắn, khiếu nại) hiện ra cả khi đã đóng trang; bấm vào là mở đúng trang. Backend: bảng `push_subscriptions`, API `/api/push/*`, khóa VAPID tự sinh và lưu trong DB (hoặc đặt `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` trong `.env`). Phần mã hóa và gửi đã có unit test; nhận thông báo thật cần Chrome, Edge hoặc Firefox bản thường (trình duyệt chạy test tự động không có dịch vụ đẩy).
 - **CI GitHub Actions**: xem mục 7.
 
+### 30/11/2026 (phần 5): Bốn lớp bảo mật cho backend
+
+Sau khi kéo code về: `npm install` trong `backend/` (thêm `@nestjs/throttler`, `helmet`). Bảng `users` có thêm cột `tokenVersion` (mặc định 0); `DB_SYNC=true` tự thêm cột, không mất dữ liệu.
+
+| Việc | Hoạt động thế nào | File |
+|---|---|---|
+| **Giới hạn số lần gọi API** | Đăng nhập, đăng ký, xác thực/gửi lại OTP, quên/đặt lại mật khẩu, đổi mật khẩu: tối đa **10 lần/phút cho mỗi IP + email**, vượt thì bị chặn 1 phút và nhận lỗi 429 "Bạn thao tác quá nhanh. Vui lòng thử lại sau X giây." Mọi API khác: 300 request/phút mỗi IP. Tính theo IP + email nên một bạn gõ sai không làm khóa cả phòng máy dùng chung mạng. Chỉnh trong `.env`: `RATE_LIMIT_ENABLED`, `RATE_LIMIT_AUTH_PER_MINUTE`, `RATE_LIMIT_GLOBAL_PER_MINUTE`. | `common/guards/app-throttler.guard.ts`, `app.module.ts`, `auth.controller.ts` (`@AuthRateLimit()`) |
+| **Header bảo mật (helmet)** | Mọi response có `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Strict-Transport-Security`, `Referrer-Policy`...; bỏ `X-Powered-By: Express`. Ảnh `/uploads` vẫn hiện được ở frontend khác cổng; Swagger vẫn chạy. | `main.ts` |
+| **Bắt buộc `JWT_SECRET` khi chạy thật** | Khi `NODE_ENV=production` (Docker đặt sẵn), backend **không khởi động** nếu `JWT_SECRET` trống, dưới 32 ký tự hoặc còn là giá trị mẫu, và in ra lệnh tạo khóa mới. Chạy dev/test không bị ảnh hưởng. | `config/configuration.ts` (`assertProductionConfig`) |
+| **Đổi mật khẩu thì đăng xuất phiên cũ** | Mỗi tài khoản có `tokenVersion`, ghi vào JWT. Đổi mật khẩu hoặc đặt lại mật khẩu bằng OTP thì số này tăng: mọi token cũ (máy khác, token bị lộ) nhận 401 `TOKEN_REVOKED`, kể cả kết nối realtime. Thiết bị đang đổi mật khẩu nhận token mới nên không bị đăng xuất. Token phát hành trước bản cập nhật vẫn dùng được (coi như phiên bản 0). | `entities/user.entity.ts`, `auth.service.ts`, `guards/jwt-auth.guard.ts`, `realtime.gateway.ts`, frontend `ProfilePage.jsx` |
+| **Kiểm tra nội dung file upload** | Không tin loại file trình duyệt khai nữa: đọc byte đầu file để chắc chắn là JPEG/PNG/GIF/WebP/PDF thật. File giả (HTML, SVG, .exe đổi đuôi .jpg) bị xóa ngay và trả lỗi 400 `INVALID_FILE`. Đuôi file được sửa theo nội dung thật. Ảnh JPEG/PNG/WebP được ghi lại để **xóa EXIF** (vị trí GPS, máy chụp). Áp dụng cho ảnh đại diện, chứng chỉ gia sư, bằng chứng khiếu nại. | `common/upload.ts` (`VerifyUploads`, `detectFileType`) |
+
+Test thêm: 8 unit test (`configuration.spec.ts`, `upload.spec.ts`) và 4 integration test (`test/security.e2e-spec.ts`: bị chặn 429 sau 3 lần sai, header helmet, token cũ bị thu hồi, file giả bị từ chối). Tổng cộng backend có **60 unit test + 16 integration test**, đều qua; 14 kịch bản e2e Playwright vẫn qua. Integration test tắt giới hạn (`test/setup-env.ts`), riêng `security.e2e-spec.ts` bật lại; CI cho e2e đặt `RATE_LIMIT_AUTH_PER_MINUTE=100` vì Playwright đăng nhập cùng tài khoản nhiều lần.
+
 ## 15. Việc nâng cấp tiếp theo
 
 Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ước lượng cho một người: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày trở lên. Làm xong mục nào thì đánh dấu `[x]` và ghi vào mục 14. **Cả 15 mục đã xong ngày 30/11/2026** (xem mục 14, phần 4).
@@ -401,15 +418,15 @@ Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ướ
 
 ## 16. Đề xuất nâng cấp backend
 
-Rà lại `backend/` ngày 30/11/2026. Nền tảng đã tốt: tiền tính bằng số nguyên và có kiểm tra bất biến sổ cái, khóa dòng khi đặt lịch, OTP băm bằng bcrypt và giới hạn 5 lần nhập sai, `ValidationPipe` chặn trường lạ, 52 unit test + 12 integration test. Những việc dưới đây giúp hệ thống an toàn và dễ vận hành hơn khi chạy thật. Công sức: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày.
+Rà lại `backend/` ngày 30/11/2026. Nền tảng đã tốt: tiền tính bằng số nguyên và có kiểm tra bất biến sổ cái, khóa dòng khi đặt lịch, OTP băm bằng bcrypt và giới hạn 5 lần nhập sai, `ValidationPipe` chặn trường lạ. Bốn việc bảo mật đầu tiên đã làm xong cùng ngày (xem mục 14, phần 5). Những việc dưới đây giúp hệ thống an toàn và dễ vận hành hơn khi chạy thật. Công sức: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày.
 
 **Bảo mật (nên làm trước khi đưa lên mạng)**
 
-- [ ] **Giới hạn số lần gọi API** (nhỏ). Thêm `@nestjs/throttler`: đăng nhập, quên mật khẩu, gửi lại OTP tối đa khoảng 5 lần/phút mỗi IP. Hiện chưa có gì chặn dò mật khẩu đăng nhập.
-- [ ] **Header bảo mật bằng `helmet`** (nhỏ). Một dòng trong `main.ts`; ẩn `X-Powered-By`, thêm `X-Content-Type-Options`, chống nhúng iframe.
-- [ ] **Bắt buộc `JWT_SECRET` khi chạy thật** (nhỏ). `config/configuration.ts` đang có giá trị mặc định; khi `NODE_ENV=production` mà thiếu `JWT_SECRET` (hoặc còn giá trị mẫu) thì dừng khởi động và báo lỗi.
-- [ ] **Đổi mật khẩu thì đăng xuất các phiên cũ** (nhỏ). Thêm cột `tokenVersion` (hoặc `passwordChangedAt`) vào `users`, ghi vào JWT và kiểm tra trong `JwtAuthGuard`. Hiện guard đã chặn tài khoản bị khóa, nhưng token cũ vẫn dùng được tới khi hết hạn (1 ngày) sau khi đổi hoặc đặt lại mật khẩu, nên ai lấy được token vẫn vào được.
-- [ ] **Kiểm tra nội dung file upload** (nhỏ). `common/upload.ts` đang tin `mimetype` do trình duyệt gửi. Đọc vài byte đầu file (thư viện `file-type`) để chắc chắn là ảnh/PDF thật; ảnh chứng chỉ cũng nên chạy qua `sharp` để xóa EXIF như ảnh đại diện.
+- [x] **Giới hạn số lần gọi API** (nhỏ). Đã làm: `@nestjs/throttler`, 10 lần/phút cho mỗi IP + email ở đăng nhập, đăng ký, OTP, quên/đặt lại/đổi mật khẩu; 300 request/phút mỗi IP cho mọi API.
+- [x] **Header bảo mật bằng `helmet`** (nhỏ). Đã làm. Một dòng trong `main.ts`; ẩn `X-Powered-By`, thêm `X-Content-Type-Options`, chống nhúng iframe.
+- [x] **Bắt buộc `JWT_SECRET` khi chạy thật** (nhỏ). Đã làm. `config/configuration.ts` đang có giá trị mặc định; khi `NODE_ENV=production` mà thiếu `JWT_SECRET` (hoặc còn giá trị mẫu) thì dừng khởi động và báo lỗi.
+- [x] **Đổi mật khẩu thì đăng xuất các phiên cũ** (nhỏ). Đã làm bằng cột `users.tokenVersion` và claim `tv` trong JWT.
+- [x] **Kiểm tra nội dung file upload** (nhỏ). Đã làm: đọc byte đầu file (tự viết, không thêm thư viện), xóa EXIF ảnh chứng chỉ và bằng chứng khiếu nại.
 - [ ] **Tắt Swagger và công cụ demo khi chạy thật** (nhỏ). `/api/docs` luôn bật; `DEMO_MODE` mặc định `true`. Nên mặc định tắt khi `NODE_ENV=production`.
 
 **Dữ liệu và vận hành**

@@ -10,7 +10,7 @@ import { date } from '../../utils/format';
 import { changePasswordSchema, profileSchema } from '../../lib/schemas';
 
 export function ProfilePage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, signIn } = useAuth();
   const toast = useToast();
   const fileRef = useRef(null);
   const infoForm = useAppForm(profileSchema, { defaultValues: { fullName: user.fullName, phone: user.phone || '' } });
@@ -33,8 +33,10 @@ export function ProfilePage() {
 
   const savePw = async (form) => {
     try {
-      await profileApi.changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword });
-      toast.success('Đã đổi mật khẩu');
+      const { data, message } = await profileApi.changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword });
+      // Đổi mật khẩu làm mọi token cũ hết hiệu lực; backend trả token mới cho thiết bị này
+      if (data?.token) signIn({ token: data.token, user: data.user });
+      toast.success(message || 'Đã đổi mật khẩu');
       pwForm.reset();
     } catch (err) {
       toast.error(err.message);

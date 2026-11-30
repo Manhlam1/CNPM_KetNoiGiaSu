@@ -112,8 +112,9 @@ export class AuthService {
     await this.otp.verify(email, OtpPurpose.RESET_PASSWORD, dto.code);
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
     if (user.status === UserStatus.PENDING_VERIFICATION) user.status = UserStatus.ACTIVE; // đã chứng minh sở hữu email
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // đăng xuất mọi thiết bị
     await this.users.save(user);
-    return { message: 'Đặt lại mật khẩu thành công' };
+    return { message: 'Đặt lại mật khẩu thành công, các phiên đăng nhập cũ đã bị đăng xuất' };
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto) {
@@ -122,8 +123,10 @@ export class AuthService {
       throw badRequest('WRONG_PASSWORD', 'Mật khẩu hiện tại không đúng');
     }
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // các thiết bị khác bị đăng xuất
     await this.users.save(user);
-    return { message: 'Đổi mật khẩu thành công' };
+    // Trả token mới để thiết bị đang dùng vẫn đăng nhập tiếp
+    return { message: 'Đổi mật khẩu thành công, các thiết bị khác đã bị đăng xuất', ...this.issueToken(user) };
   }
 
   async me(userId: number) {
@@ -152,7 +155,7 @@ export class AuthService {
   }
 
   issueToken(user: User) {
-    const token = this.jwt.sign({ sub: user.id, role: user.role, email: user.email });
+    const token = this.jwt.sign({ sub: user.id, role: user.role, email: user.email, tv: user.tokenVersion ?? 0 });
     return { token, user: toUserDto(user) };
   }
 }

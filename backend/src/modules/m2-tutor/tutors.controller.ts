@@ -4,7 +4,7 @@ import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { badRequest } from '../../common/app.exception';
 import { Audit, AuthUser, CurrentUser, Public, Roles } from '../../common/decorators';
 import { Role } from '../../common/enums';
-import { publicUrl, uploadOptions } from '../../common/upload';
+import { publicUrl, uploadOptions, VerifyUploads } from '../../common/upload';
 import { AdminTutorQueryDto, CertificateDto, RejectTutorDto, SearchTutorsDto, UpdateTutorProfileDto } from './tutor.dto';
 import { TutorsService } from './tutors.service';
 
@@ -64,7 +64,7 @@ export class TutorProfileController {
 
   @Post('certificates')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', uploadOptions('certificates')))
+  @UseInterceptors(FileInterceptor('file', uploadOptions('certificates')), VerifyUploads)
   addCert(@CurrentUser() u: AuthUser, @Body() dto: CertificateDto, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw badRequest('NO_FILE', 'Chưa chọn file chứng chỉ');
     return this.tutors.addCertificate(u.id, dto.title, publicUrl('certificates', file.filename), file.mimetype);

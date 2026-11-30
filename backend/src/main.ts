@@ -6,11 +6,21 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { cfg } from './config/configuration';
+import { assertProductionConfig, cfg } from './config/configuration';
+import helmet from 'helmet';
 
 export function configureApp(app: NestExpressApplication) {
   const c = cfg();
   app.setGlobalPrefix('api');
+  // Header bảo mật: ẩn X-Powered-By, chặn đoán kiểu file (nosniff), chặn nhúng trang vào iframe, HSTS khi chạy HTTPS...
+  // crossOriginResourcePolicy=cross-origin để frontend khác cổng (dev) vẫn hiện được ảnh /uploads.
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      // Swagger UI (/api/docs) cần script/style nội tuyến; API chỉ trả JSON nên CSP chặt không có tác dụng thêm
+      contentSecurityPolicy: false,
+    }),
+  );
   app.enableCors({ origin: [c.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'], credentials: true });
   // whitelist + forbidNonWhitelisted: báo lỗi nếu body có trường lạ (giống fail-on-unknown-properties)
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
@@ -23,6 +33,7 @@ export function configureApp(app: NestExpressApplication) {
 }
 
 async function bootstrap() {
+  assertProductionConfig();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApp(app);
 

@@ -101,6 +101,8 @@ jobs:
       MAIL_TRANSPORT: console
       PAYMENT_PROVIDER: mock
       JWT_SECRET: ci-only-secret-0123456789-abcdefghijklmnop
+      # Playwright đăng nhập cùng một tài khoản nhiều lần trong một phút
+      RATE_LIMIT_AUTH_PER_MINUTE: '100'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
