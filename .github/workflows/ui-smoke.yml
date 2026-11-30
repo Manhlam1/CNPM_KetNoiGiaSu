@@ -58,6 +58,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash smoke.sh
+      - name: Print screenshots (base64)
+        if: always()
+        run: |
+          for f in shots/*.png; do
+            convert "$f" -resize 540x -quality 70 "${f%.png}.jpg"
+            echo "=====BEGIN $(basename ${f%.png}).jpg"
+            base64 -w0 "${f%.png}.jpg"; echo
+            echo "=====END"
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
