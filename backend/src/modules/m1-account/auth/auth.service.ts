@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { issueMailboxTicket, mailboxEnabled } from '../../../common/mail/mailbox';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
@@ -50,7 +51,7 @@ export class AuthService {
       );
     }
     await this.otp.issue(email, OtpPurpose.REGISTER);
-    return { email, message: 'Đã gửi mã OTP tới email của bạn' };
+    return { email, message: 'Đã gửi mã OTP tới email của bạn', ...this.mailboxTicket(email) };
   }
 
   async resendRegisterOtp(emailRaw: string) {
@@ -60,7 +61,12 @@ export class AuthService {
       throw badRequest('NOT_PENDING', 'Tài khoản không ở trạng thái chờ xác thực');
     }
     await this.otp.issue(email, OtpPurpose.REGISTER);
-    return { email };
+    return { email, ...this.mailboxTicket(email) };
+  }
+
+  /** Chế độ demo: vé để người vừa đăng ký xem mã OTP đăng ký của chính email này trong hộp thư demo */
+  private mailboxTicket(email: string): { mailboxTicket?: string } {
+    return mailboxEnabled() ? { mailboxTicket: issueMailboxTicket(this.jwt, email) } : {};
   }
 
   /** Xác thực OTP đăng ký -> kích hoạt tài khoản và đăng nhập luôn */

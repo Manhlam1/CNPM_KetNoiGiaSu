@@ -6,7 +6,7 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { assertProductionConfig, cfg } from './config/configuration';
+import { assertProductionConfig, cfg, productionWarnings } from './config/configuration';
 import helmet from 'helmet';
 
 export function configureApp(app: NestExpressApplication) {
@@ -50,6 +50,7 @@ async function bootstrap() {
 
   const port = cfg().port;
   await app.listen(port);
+  for (const w of productionWarnings()) Logger.warn(w, 'Bootstrap');
   Logger.log(`TutorHub backend chạy tại http://localhost:${port}/api  (Swagger: /api/docs)`, 'Bootstrap');
 }
 

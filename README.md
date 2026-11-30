@@ -31,7 +31,7 @@ docker compose up --build
 |---|---|
 | http://localhost:5173 | Web |
 | http://localhost:9090/api/docs | Swagger |
-| http://localhost:5173/dev/mailbox | Hộp thư demo (xem mã OTP) |
+| http://localhost:5173/dev/mailbox | Hộp thư demo: người vừa đăng ký thấy mã OTP của mình, admin thấy mọi thư |
 
 Lần chạy đầu backend tự tạo bảng và nạp dữ liệu mẫu (khoảng 20–40 giây). MySQL trong compose mở ra ngoài ở cổng **3307** để không đụng MySQL sẵn có trên máy.
 
@@ -106,7 +106,7 @@ Các nhánh nên trình diễn thêm:
 - **Hết hạn giữ chỗ**: giữ chỗ rồi không trả, tua **+30 phút** → buổi *Hết hạn*, khung giờ mở lại.
 - **Khiếu nại**: sau giờ học, học viên bấm *Khiếu nại* (kèm ảnh) thay vì xác nhận → tiền bị đóng băng, tua **+48 giờ** vẫn không tự giải ngân → admin xem tin nhắn hai bên làm bằng chứng và quyết định *Chuyển tiền cho gia sư* hoặc *Hoàn tiền cho học viên*.
 - **Tự giải ngân**: không xác nhận, tua thêm **+48 giờ** → hệ thống tự hoàn tất và giải ngân.
-- **Đăng ký mới**: đăng ký tài khoản → lấy mã OTP ở `/dev/mailbox` → đăng nhập. Gia sư mới điền hồ sơ, tải chứng chỉ, gửi duyệt; admin duyệt ở *Duyệt gia sư*.
+- **Đăng ký mới**: đăng ký tài khoản → bấm "Mở hộp thư demo" ở trang nhập mã (chỉ hiện mã OTP của email vừa đăng ký) → nhập mã. **Quên mật khẩu**: mã đặt lại chỉ admin xem được, nên đăng nhập admin ở tab khác rồi mở `/dev/mailbox`. Gia sư mới điền hồ sơ, tải chứng chỉ, gửi duyệt; admin duyệt ở *Duyệt gia sư*.
 - **Đặt trùng**: hai học viên bấm giữ cùng một khung giờ, chỉ một người thành công (có integration test với 10 request song song).
 
 Bấm **Về giờ thật** ở *Công cụ demo* sau khi demo xong.
@@ -162,8 +162,8 @@ Không có ngrok thì để `VNPAY_PROCESS_ON_RETURN=true`: kết quả được
 
 ```bash
 cd backend
-npm test             # 60 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy, cấu hình, upload
-npm run test:e2e     # 23 integration test trên database tutorhub_test (cần MySQL đang chạy)
+npm test             # 62 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy, cấu hình, upload
+npm run test:e2e     # 29 integration test trên database tutorhub_test (cần MySQL đang chạy)
 npm run lint         # kiểm tra kiểu TypeScript
 
 cd frontend
@@ -171,7 +171,7 @@ npm run lint         # ESLint
 npm run format:check # Prettier (npm run format để tự sửa)
 npm run typecheck    # kiểm tra kiểu JS qua JSDoc cho các file có // @ts-check
 npm test             # 24 test Vitest: component, form, giao diện sáng/tối, đa ngôn ngữ
-npm run e2e          # 15 kịch bản Playwright trên trình duyệt thật (cần backend :9090 chạy với DEMO_MODE=true)
+npm run e2e          # 18 kịch bản Playwright trên trình duyệt thật (cần backend :9090 chạy với DEMO_MODE=true)
 ```
 
 Lần đầu chạy `npm run e2e` trên máy mới: `npx playwright install chromium`. Kịch bản e2e tạo một buổi học thật và tua đồng hồ demo, cuối cùng tự **Về giờ thật**; muốn dữ liệu sạch như ban đầu thì `npm run seed` trong `backend/`.
@@ -268,7 +268,7 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 
 ### Tổng hợp nhanh: đã nâng cấp những gì (30/11/2026)
 
-Đọc bảng này trước (21 dòng); chi tiết từng phần ở các mục "30/11/2026" bên dưới.
+Đọc bảng này trước (22 dòng); chi tiết từng phần ở các mục "30/11/2026" bên dưới.
 
 | # | Nâng cấp | Thấy ở đâu / dùng thế nào | File chính |
 |---|----------|---------------------------|-----------|
@@ -293,6 +293,7 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 | 19 | **Sửa lỗi**: đăng nhập xong quay lại đúng trang đang mở dở (`?next=`), chặn `?next=` trỏ ra trang ngoài | Mở `/app/bookings` khi chưa đăng nhập | `components/RequireAuth.jsx` |
 | 20 | **Bảo mật backend**: giới hạn số lần đăng nhập/OTP, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đổi mật khẩu thì đăng xuất máy khác, kiểm tra file upload thật | Sai mật khẩu quá 10 lần/phút bị chặn 1 phút; đổi mật khẩu ở trang Tài khoản | backend `common/guards/app-throttler.guard.ts`, `common/upload.ts`, `main.ts` (xem phần 5) |
 | 21 | **Sửa 7 lỗi nghiệp vụ** (đặt lịch, ví, khóa tài khoản, thanh toán) | Học viên có trang Ví và rút được tiền hoàn; không giữ quá 3 buổi chưa trả tiền; khóa gia sư thì buổi sắp tới tự hoàn tiền | backend `bookings.service.ts`, `users.service.ts`, frontend `WalletPage.jsx`, `PaymentResultPage.jsx` (xem phần 6) |
+| 22 | **Đóng lỗ hộp thư demo** (trước đây ai cũng đọc được mã OTP và mã đặt lại mật khẩu của mọi người) | Chạy thật tự tắt demo; khi demo: admin thấy hết, người đăng nhập thấy thư của mình, người vừa đăng ký chỉ thấy mã OTP đăng ký của mình | backend `modules/demo/dev-mail.controller.ts`, `common/mail/mailbox.ts`, frontend `pages/dev/MailboxPage.jsx` (xem phần 7) |
 
 Backend: thêm xử lý ảnh đại diện (`sharp`), thông báo đẩy (`web-push`, bảng `push_subscriptions`, API `/api/push/*`), cache `/uploads`. Thêm **4 lớp bảo mật** (giới hạn số lần gọi API, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đăng xuất phiên cũ khi đổi mật khẩu, kiểm tra nội dung file upload): xem phần 5 bên dưới. API cũ giữ nguyên; bảng `users` thêm cột `tokenVersion`; `PUT /api/me/password` trả thêm token mới.
 
@@ -401,6 +402,24 @@ Rà lại toàn bộ luồng đặt lịch, thanh toán, ví, rút tiền, khi�
 Chưa đổi: gia sư đã được duyệt vẫn đổi giá và môn dạy mà không cần duyệt lại (buổi đã đặt giữ giá cũ). Đây là quy định của nhóm, ghi ở mục 15 nếu muốn làm.
 
 Test thêm: 7 integration test (`test/logic-fixes.e2e-spec.ts`), 1 kịch bản Playwright (ví học viên) và 1 bước kiểm tra trang kết quả trong `demo-flow.spec.js`. Tổng cộng: backend **60 unit + 23 integration**, frontend **24 Vitest + 15 Playwright**, đều qua; bất biến tiền đúng sau mọi kịch bản.
+
+### 30/11/2026 (phần 7): Đóng lỗ hộp thư demo
+
+**Lỗi cũ:** `GET /api/dev/mails` không cần đăng nhập, trả 30 email mới nhất của **mọi người**, và bật sẵn kể cả khi chạy Docker (`DEMO_MODE` mặc định `true`). Người lạ chỉ cần bấm "Quên mật khẩu" với email admin, mở `/dev/mailbox` lấy mã rồi đặt mật khẩu mới là chiếm được tài khoản admin.
+
+**Đã sửa (đóng mọi đường lộ):**
+
+| Lớp | Hoạt động thế nào | File |
+|---|---|---|
+| Chạy thật thì tắt demo | `NODE_ENV=production` mà không ghi `DEMO_MODE` thì demo **tắt**: hộp thư trả 403 `MAILBOX_DISABLED`, tua thời gian bị chặn. Khi khởi động, backend in cảnh báo nếu production mà vẫn bật demo hoặc chưa có SMTP. Muốn demo bằng Docker thì ghi rõ `DEMO_MODE=true` trong `.env` (file mẫu đã có sẵn). | `config/configuration.ts` (`demoMode`, `productionWarnings`), `main.ts` |
+| Không lưu, không in mã khi không demo | Hết demo thì email không vào bảng `dev_mails` nữa, và log chỉ ghi tiêu đề, không ghi nội dung (có mã OTP). | `common/mail/mail.service.ts` |
+| Mỗi người chỉ thấy thư của mình | **Admin** đăng nhập: thấy mọi thư (để demo quên mật khẩu). **Người đã đăng nhập**: chỉ thư gửi tới email của mình. **Chưa đăng nhập**: cần *vé hộp thư* và chỉ thấy **mã OTP đăng ký** của đúng email đó trong 30 phút gần nhất. Không có vé thì 401 `MAILBOX_TICKET_REQUIRED`. | `modules/demo/dev-mail.controller.ts` |
+| Vé hộp thư | Chỉ phát trong response của **đăng ký** và **gửi lại mã đăng ký** (chỉ khi đang demo). Không bao giờ phát cho quên mật khẩu, nên **mã đặt lại mật khẩu không ai chưa đăng nhập xem được**. Vé ký bằng khóa riêng, hết hạn 30 phút, không dùng được như token đăng nhập (và token đăng nhập cũng không dùng được như vé). Email thư có thêm cột `purpose` (REGISTER / RESET_PASSWORD) để lọc. | `common/mail/mailbox.ts`, `auth.service.ts`, `otp.service.ts`, `dev-mail.entity.ts` |
+| Giao diện | Trang đăng ký lưu vé; trang hộp thư gửi kèm vé và ghi rõ đang xem phạm vi nào. Trang quên mật khẩu hướng dẫn "đăng nhập admin ở tab khác để xem mã". Trang Công cụ demo của admin có link tới hộp thư. | frontend `lib/mailbox.js`, `pages/dev/MailboxPage.jsx`, `components/DevMailHint.jsx`, `RegisterPage.jsx`, `VerifyOtpPage.jsx`, `admin/DemoToolsPage.jsx` |
+
+**Thay đổi khi demo:** quên mật khẩu bằng tài khoản mẫu giờ cần mở hộp thư bằng tài khoản admin (`admin@tutorhub.vn`). Đăng ký mới vẫn tự xem được mã như cũ. Bảng `dev_mails` thêm cột `purpose`; `DB_SYNC=true` tự thêm, thư cũ không còn hiện cho người vừa đăng ký (chỉ admin thấy).
+
+Test thêm: 2 unit test (`configuration.spec.ts`: production mặc định tắt demo, cảnh báo), 6 integration test (`test/mailbox.e2e-spec.ts`: không vé thì 401, vé chỉ mở mã đăng ký của đúng email, vé giả bị từ chối, không ai xem được mã đặt lại mật khẩu, vé không dùng làm token, tắt demo thì đóng hẳn) và 3 kịch bản Playwright (`e2e/mailbox.spec.js`). Đã chạy thử production thật: `/api/dev/mails` trả 403 và log có cảnh báo thiếu SMTP. Tổng cộng: backend **62 unit + 29 integration**, frontend **24 Vitest + 18 Playwright**, đều qua.
 
 ## 15. Việc nâng cấp tiếp theo
 

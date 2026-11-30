@@ -63,7 +63,8 @@ export function cfg() {
       // Đăng nhập, đăng ký, OTP, quên/đặt lại mật khẩu: tối đa mỗi phút cho một IP + một email
       authPerMinute: num(e.RATE_LIMIT_AUTH_PER_MINUTE, 10),
     },
-    demoMode: bool(e.DEMO_MODE, true),
+    // Chạy thật (NODE_ENV=production) thì mặc định TẮT chế độ demo; muốn demo bằng Docker phải ghi rõ DEMO_MODE=true
+    demoMode: bool(e.DEMO_MODE, (e.NODE_ENV || 'development') !== 'production'),
     seedOnStart: bool(e.SEED_ON_START, true),
     uploadDir: e.UPLOAD_DIR || 'uploads',
     jobsEnabled: bool(e.JOBS_ENABLED, true),
@@ -89,4 +90,20 @@ export function assertProductionConfig(env: NodeJS.ProcessEnv = process.env) {
         `Tạo khóa mới: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))" rồi đặt vào JWT_SECRET trong .env`,
     );
   }
+}
+
+/**
+ * Cảnh báo (không dừng khởi động) khi chạy production với cấu hình chỉ dành cho demo.
+ * main.ts in ra lúc khởi động.
+ */
+export function productionWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
+  if ((env.NODE_ENV || 'development') !== 'production') return [];
+  const out: string[] = [];
+  if (bool(env.DEMO_MODE, false)) {
+    out.push('DEMO_MODE=true: bật công cụ demo (tua thời gian, hộp thư demo, cổng thanh toán giả lập). Chỉ dùng khi trình diễn, không dùng khi chạy thật.');
+  }
+  if ((env.MAIL_TRANSPORT || 'console') !== 'smtp' || !env.SMTP_HOST) {
+    out.push('Chưa cấu hình SMTP (MAIL_TRANSPORT=smtp, SMTP_HOST): email OTP sẽ không tới người dùng.');
+  }
+  return out;
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Clock, FastForward, RotateCcw, Play } from 'lucide-react';
 import { demoApi } from '../../api/bookingApi';
 import { Alert, Button, PageHeader, Panel, Stat } from '../../components/ui';
@@ -39,6 +40,15 @@ export function DemoToolsPage() {
       />
       {clock.error && <Alert tone="bad">{clock.error.message}</Alert>}
       {c && !c.demoMode && <Alert tone="warn">Đang tắt chế độ demo (DEMO_MODE=false).</Alert>}
+      {c?.demoMode && (
+        <p className="mb-4 text-sm text-ink-soft">
+          Mã OTP và mã đặt lại mật khẩu của mọi người: xem ở{' '}
+          <Link to="/dev/mailbox" target="_blank" className="font-semibold text-violet underline">
+            Hộp thư demo
+          </Link>{' '}
+          (chỉ quản trị viên thấy hết).
+        </p>
+      )}
       {c && (
         <Panel className="mb-6">
           <div className="grid gap-6 sm:grid-cols-3">

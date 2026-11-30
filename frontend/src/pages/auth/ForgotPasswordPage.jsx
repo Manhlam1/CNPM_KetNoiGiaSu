@@ -69,7 +69,7 @@ export function ForgotPasswordPage() {
         </form>
       ) : (
         <form onSubmit={resetForm.handleSubmit(reset)} className="flex flex-col gap-4" noValidate>
-          <DevMailHint />
+          <DevMailHint purpose="reset" />
           {error && <Alert tone="bad">{error}</Alert>}
           <Field label={t('forgot.code')} htmlFor="code" error={e2.code?.message}>
             <Input

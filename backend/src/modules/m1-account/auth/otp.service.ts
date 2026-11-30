@@ -37,6 +37,7 @@ export class OtpService {
       email,
       subject,
       `Mã OTP của bạn là: ${code}\nMã có hiệu lực trong 10 phút. Không chia sẻ mã này cho người khác.`,
+      { purpose },
     );
   }
 

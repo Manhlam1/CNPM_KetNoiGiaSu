@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/accountApi';
 import { DevMailHint } from '../../components/DevMailHint';
+import { saveMailboxTicket } from '../../lib/mailbox';
 import { AuthShell } from '../../components/layout/AuthShell';
 import { Alert, Button, Field, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -23,7 +24,10 @@ export function VerifyOtpPage() {
     // Từ trang đăng nhập chuyển sang (tài khoản chưa xác thực): gửi mã mới
     if (params.get('resend') && !sentOnce.current) {
       sentOnce.current = true;
-      authApi.resendOtp(email).catch(() => {});
+      authApi
+        .resendOtp(email)
+        .then((r) => saveMailboxTicket(r.data?.mailboxTicket))
+        .catch(() => {});
     }
   }, [params, email]);
 
@@ -52,6 +56,7 @@ export function VerifyOtpPage() {
   const resend = async () => {
     try {
       const r = await authApi.resendOtp(email);
+      saveMailboxTicket(r.data?.mailboxTicket);
       toast.success(r.message || 'Đã gửi lại mã');
       setCooldown(30);
     } catch (err) {

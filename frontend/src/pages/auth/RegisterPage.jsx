@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppForm } from '../../lib/useAppForm';
 import { registerSchema } from '../../lib/schemas';
+import { saveMailboxTicket } from '../../lib/mailbox';
 import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap, Presentation } from 'lucide-react';
 import { authApi } from '../../api/accountApi';
@@ -32,7 +33,8 @@ export function RegisterPage() {
     try {
       const body = { role: form.role, fullName: form.fullName, email: form.email, password: form.password };
       if (form.phone.trim()) body.phone = form.phone.trim();
-      await authApi.register(body);
+      const r = await authApi.register(body);
+      saveMailboxTicket(r.data?.mailboxTicket);
       navigate(`/verify-otp?email=${encodeURIComponent(form.email.trim().toLowerCase())}`);
     } catch (err) {
       setError(err.message);

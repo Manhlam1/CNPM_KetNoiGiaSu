@@ -36,5 +36,6 @@ export const adminAccountApi = {
 export const publicApi = {
   policies: () => http.get('/policies'),
   devInfo: () => http.get('/dev/info'),
-  devMails: () => http.get('/dev/mails'),
+  /** @param {string | null} [ticket] vé hộp thư khi chưa đăng nhập */
+  devMails: (ticket) => http.get('/dev/mails', ticket ? { ticket } : undefined),
 };
