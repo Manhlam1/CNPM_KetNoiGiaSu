@@ -1,0 +1,69 @@
+name: UI smoke test (emulator + backend)
+
+on:
+  push:
+    branches: ["claude/**"]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: tutorhub
+          MYSQL_USER: tutorhub
+          MYSQL_PASSWORD: tutorhub
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: tutorhub-web
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        run: ./gradlew assembleDebug
+      - name: Start backend
+        working-directory: tutorhub-web/backend
+        run: |
+          cp .env.example .env
+          echo "RATE_LIMIT_ENABLED=false" >> .env
+          echo "DB_HOST=127.0.0.1" >> .env
+          npm ci --no-audit --no-fund
+          npx nest build
+          nohup node dist/main > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:9090/api/meta >/dev/null && break; sleep 2; done
+          curl -s http://localhost:9090/api/meta | head -c 200
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run app on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash smoke.sh
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+      - name: Backend log
+        if: always()
+        run: tail -50 /tmp/backend.log
