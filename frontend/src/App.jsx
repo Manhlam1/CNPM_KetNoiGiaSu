@@ -43,6 +43,7 @@ const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').t
 const ADMIN = ['ADMIN'];
 const TUTOR = ['TUTOR'];
 const STUDENT = ['STUDENT'];
+const STUDENT_OR_TUTOR = ['STUDENT', 'TUTOR'];
 
 export default function App() {
   return (
@@ -170,7 +171,7 @@ export default function App() {
           <Route
             path="wallet"
             element={
-              <RequireAuth roles={TUTOR}>
+              <RequireAuth roles={STUDENT_OR_TUTOR}>
                 <WalletPage />
               </RequireAuth>
             }

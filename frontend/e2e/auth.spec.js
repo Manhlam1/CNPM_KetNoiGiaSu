@@ -53,3 +53,10 @@ test('đổi sang tiếng Anh: trang chủ, menu và lỗi form đều đổi th
   await page.getByRole('button', { name: /Chuyển sang tiếng Việt/ }).click();
   await expect(page.getByText('Nhập email')).toBeVisible();
 });
+
+test('học viên có ví hoàn tiền và rút được về ngân hàng', async ({ page }) => {
+  await login(page, ACCOUNTS.student);
+  await page.goto('/app/wallet');
+  await expect(page.getByText('Tổng được hoàn')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rút tiền' })).toBeVisible();
+});

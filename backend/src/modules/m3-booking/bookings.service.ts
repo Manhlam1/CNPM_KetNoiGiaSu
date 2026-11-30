@@ -1,14 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { Brackets, DataSource, EntityManager, In, LessThanOrEqual, Repository } from 'typeorm';
+import { Brackets, DataSource, EntityManager, In, LessThanOrEqual, MoreThan, Repository } from 'typeorm';
 import { toPage } from '../../common/api-response';
 import { badRequest, conflict, forbidden, notFound } from '../../common/app.exception';
 import { AuthUser } from '../../common/decorators';
 import { BookingStatus as S, DisputeDecision, NotificationType, PaymentStatus, Role, SlotStatus, TutorProfileStatus, UserStatus } from '../../common/enums';
-import { EVENTS, PaymentSucceededEvent, PaymentSucceededResult } from '../../common/events';
+import { EVENTS, PaymentSucceededEvent, PaymentSucceededResult, UserDeactivatedEvent } from '../../common/events';
 import { roundTo } from '../../common/money';
 import { skipTake } from '../../common/pagination';
+import { User } from '../m1-account/entities/user.entity';
 import { ClockService } from '../m1-account/system-config/clock.service';
 import { SystemConfigService } from '../m1-account/system-config/system-config.service';
 import { TutorProfile } from '../m2-tutor/entities/tutor-profile.entity';
@@ -52,6 +53,10 @@ export class BookingsService {
       if (e instanceof InvalidTransitionError) throw badRequest('INVALID_TRANSITION', e.message);
       throw e;
     }
+    // Rời trạng thái chờ thanh toán: các lần thanh toán bỏ dở của buổi này chuyển sang EXPIRED
+    if (b.status === S.PENDING_PAYMENT && to !== S.PENDING_PAYMENT) {
+      await manager.update(Payment, { bookingId: b.id, status: PaymentStatus.PENDING }, { status: PaymentStatus.EXPIRED });
+    }
     Object.assign(b, patch, { status: to });
     // Hết hiệu lực thì nhả khóa slot để người khác đặt được
     if ([S.EXPIRED, S.CANCELLED, S.REFUNDED].includes(to)) b.activeSlotKey = null;
@@ -90,6 +95,25 @@ export class BookingsService {
       if (profile.userId === student.id) throw badRequest('SELF_BOOKING', 'Bạn không thể tự đặt lịch của mình');
       if (slot.startAt <= now) throw badRequest('SLOT_PASSED', 'Khung giờ này đã qua');
       if (dto.subjectId && !profile.subjects.some((s) => s.id === dto.subjectId)) throw badRequest('INVALID_SUBJECT', 'Gia sư không dạy môn này');
+
+      // Khóa dòng học viên: các lượt đặt của cùng một học viên chạy tuần tự, hai kiểm tra dưới không bị lọt
+      await manager.findOne(User, { where: { id: student.id }, lock: { mode: 'pessimistic_write' } });
+      const holding = await manager.count(Booking, { where: { studentId: student.id, status: S.PENDING_PAYMENT, holdExpiresAt: MoreThan(now) } });
+      const maxHolds = this.configs.maxPendingHolds();
+      if (holding >= maxHolds) {
+        throw badRequest('TOO_MANY_HOLDS', `Bạn đang giữ ${holding} buổi chưa thanh toán (tối đa ${maxHolds}). Hãy thanh toán hoặc hủy bớt trước khi đặt thêm.`);
+      }
+      const clash = await manager
+        .createQueryBuilder(Booking, 'b')
+        .where('b.studentId = :sid', { sid: student.id })
+        .andWhere('b.startAt < :end AND b.endAt > :start', { start: slot.startAt, end: slot.endAt })
+        .andWhere(
+          new Brackets((w) =>
+            w.where('b.status IN (:...paid)', { paid: [S.CONFIRMED, S.AWAITING_CONFIRMATION] }).orWhere('(b.status = :pp AND b.holdExpiresAt > :now)', { pp: S.PENDING_PAYMENT, now }),
+          ),
+        )
+        .getOne();
+      if (clash) throw conflict('STUDENT_TIME_CLASH', `Bạn đã có buổi ${clash.code} trùng giờ này`);
 
       // Lớp 1: cập nhật có điều kiện (optimistic lock theo trạng thái + version)
       const res = await manager
@@ -133,6 +157,57 @@ export class BookingsService {
   }
 
   // ================================================================ Hủy / dạy xong / xác nhận
+
+  /**
+   * Admin khóa/xóa tài khoản (M1 phát sự kiện):
+   *  - buổi chưa thanh toán của người đó (học viên hoặc gia sư): hủy, nhả slot
+   *  - gia sư: buổi đã thanh toán mà chưa diễn ra -> hoàn 100% cho học viên, không để tự giải ngân cho người bị khóa
+   * Buổi đã dạy xong (chờ xác nhận/tranh chấp) giữ nguyên để học viên xác nhận hoặc khiếu nại như bình thường.
+   */
+  @OnEvent(EVENTS.USER_DEACTIVATED, { suppressErrors: false })
+  async onUserDeactivated(e: UserDeactivatedEvent) {
+    const now = this.clock.now();
+    const due = await this.bookings.find({
+      where: [
+        { studentId: e.userId, status: S.PENDING_PAYMENT },
+        { tutorUserId: e.userId, status: S.PENDING_PAYMENT },
+        { tutorUserId: e.userId, status: S.CONFIRMED, startAt: MoreThan(now) },
+      ],
+      select: ['id'],
+    });
+    const why = e.reason === 'LOCKED' ? 'Tài khoản bị khóa' : 'Tài khoản đã bị xóa';
+    let n = 0;
+    for (const { id } of due) {
+      const notices: Notice[] = [];
+      await this.ds.transaction(async (manager) => {
+        const b = await this.lock(manager, id);
+        if (b.status === S.PENDING_PAYMENT) {
+          await this.move(manager, b, S.CANCELLED, { cancelledAt: now, cancelledBy: 'SYSTEM', cancelReason: why, holdExpiresAt: null });
+          await this.setSlot(manager, b.slotId, SlotStatus.AVAILABLE);
+          n += 1;
+          return;
+        }
+        if (b.status !== S.CONFIRMED || b.tutorUserId !== e.userId || b.startAt <= now) return;
+        const r = await this.escrow.refund(manager, b.id);
+        await this.move(manager, b, S.CANCELLED, { cancelledAt: now, cancelledBy: 'SYSTEM', cancelReason: `${why} (gia sư)`, refundAmount: r?.refundAmount ?? 0 });
+        await this.setSlot(manager, b.slotId, SlotStatus.CANCELLED);
+        notices.push({
+          to: b.studentId,
+          email: true,
+          payload: {
+            type: NotificationType.BOOKING,
+            title: `Buổi học ${b.code} đã bị hủy`,
+            body: `Gia sư không còn hoạt động trên TutorHub. Bạn được hoàn ${(r?.refundAmount ?? 0).toLocaleString('vi-VN')}đ vào ví.`,
+            link: `/app/bookings/${b.id}`,
+          },
+        });
+        n += 1;
+      });
+      await this.send(notices);
+    }
+    if (n) this.logger.log(`Đã xử lý ${n} buổi học của tài khoản #${e.userId} (${e.reason})`);
+    return n;
+  }
 
   async cancel(viewer: AuthUser, id: number, reason?: string) {
     const notices: Notice[] = [];
@@ -382,8 +457,8 @@ export class BookingsService {
 
   async statusCounts(where: { studentId?: number; tutorUserId?: number } = {}) {
     const qb = this.bookings.createQueryBuilder('b').select('b.status', 'status').addSelect('COUNT(*)', 'n').groupBy('b.status');
-    if (where.studentId) qb.where('b.studentId = :id', { id: where.studentId });
-    if (where.tutorUserId) qb.where('b.tutorUserId = :id', { id: where.tutorUserId });
+    if (where.studentId) qb.andWhere('b.studentId = :sid', { sid: where.studentId });
+    if (where.tutorUserId) qb.andWhere('b.tutorUserId = :tid', { tid: where.tutorUserId });
     const rows = await qb.getRawMany();
     return Object.fromEntries(Object.values(S).map((s) => [s, Number(rows.find((r) => r.status === s)?.n || 0)]));
   }

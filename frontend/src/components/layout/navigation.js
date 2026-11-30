@@ -27,6 +27,7 @@ export const NAV = {
     { to: '/app/bookings', label: 'nav.lessons', icon: CalendarCheck },
     { to: '/app/messages', label: 'nav.messages', icon: MessageCircle, badge: 'messages' },
     { to: '/app/payments', label: 'nav.payments', icon: Receipt },
+    { to: '/app/wallet', label: 'nav.wallet', icon: Wallet },
     { to: '/app/disputes', label: 'nav.disputes', icon: ShieldAlert },
     { to: '/app/notifications', label: 'nav.notifications', icon: Bell, badge: 'notifications' },
     { to: '/app/profile', label: 'nav.account', icon: UserRound },

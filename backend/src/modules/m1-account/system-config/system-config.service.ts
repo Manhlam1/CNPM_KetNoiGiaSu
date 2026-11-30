@@ -8,6 +8,7 @@ import { SystemConfig } from '../entities/system-config.entity';
 export const CONFIG_DEFS: Record<string, { value: string; description: string; min: number; max: number }> = {
   'commission.percent': { value: '10', description: 'Phần trăm hoa hồng nền tảng thu trên mỗi buổi học', min: 0, max: 50 },
   'booking.holdMinutes': { value: '15', description: 'Thời gian giữ slot chờ thanh toán (phút)', min: 1, max: 120 },
+  'booking.maxPendingHolds': { value: '3', description: 'Một học viên được giữ tối đa bao nhiêu buổi chưa thanh toán cùng lúc', min: 1, max: 20 },
   'escrow.autoReleaseHours': { value: '48', description: 'Sau giờ học bao lâu tự giải ngân nếu học viên không xác nhận/khiếu nại (giờ). Đây cũng là hạn mở tranh chấp.', min: 1, max: 720 },
   'cancel.fullRefundHours': { value: '24', description: 'Học viên hủy trước giờ học ít nhất bao nhiêu giờ thì được hoàn 100%', min: 0, max: 720 },
   'slots.generateWeeks': { value: '4', description: 'Sinh trước slot cho bao nhiêu tuần từ lịch lặp', min: 1, max: 12 },
@@ -59,6 +60,7 @@ export class SystemConfigService implements OnModuleInit {
 
   commissionPercent() { return this.getNumber('commission.percent'); }
   holdMinutes() { return this.getNumber('booking.holdMinutes'); }
+  maxPendingHolds() { return this.getNumber('booking.maxPendingHolds'); }
   autoReleaseHours() { return this.getNumber('escrow.autoReleaseHours'); }
   fullRefundHours() { return this.getNumber('cancel.fullRefundHours'); }
   generateWeeks() { return this.getNumber('slots.generateWeeks'); }

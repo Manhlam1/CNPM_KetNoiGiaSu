@@ -106,7 +106,8 @@ export class PaymentsService {
     const result = await this.ds.transaction(async (manager) => {
       const p = await manager.findOne(Payment, { where: { txnRef: r.txnRef }, lock: { mode: 'pessimistic_write' } });
       if (!p) return { code: '01' as IpnCode, message: 'Order not found' };
-      if (p.status !== PaymentStatus.PENDING) {
+      // EXPIRED vẫn nhận kết quả: tiền đã bị trừ ở cổng thì phải ghi nhận rồi tự hoàn, không được bỏ qua
+      if (p.status !== PaymentStatus.PENDING && p.status !== PaymentStatus.EXPIRED) {
         return { code: '02' as IpnCode, message: 'Order already confirmed', bookingId: p.bookingId, status: p.status };
       }
       if (Math.round(r.amount) !== p.amount) {

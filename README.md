@@ -119,6 +119,7 @@ Admin sửa được ở *Cấu hình hệ thống*, mỗi lần sửa được 
 |---|---|---|
 | `commission.percent` | 10 | Phần trăm hoa hồng nền tảng giữ lại |
 | `booking.holdMinutes` | 15 | Thời gian giữ chỗ chờ thanh toán |
+| `booking.maxPendingHolds` | 3 | Một học viên giữ tối đa bao nhiêu buổi chưa thanh toán cùng lúc |
 | `escrow.autoReleaseHours` | 48 | Sau giờ học bao lâu thì tự giải ngân (cũng là hạn khiếu nại) |
 | `cancel.fullRefundHours` | 24 | Hủy trước giờ học ít nhất bao lâu thì được hoàn 100% |
 | `slots.generateWeeks` | 4 | Số tuần sinh sẵn khung giờ từ lịch lặp |
@@ -162,7 +163,7 @@ Không có ngrok thì để `VNPAY_PROCESS_ON_RETURN=true`: kết quả được
 ```bash
 cd backend
 npm test             # 60 unit test: trạng thái, chính sách hủy, sinh slot, hoa hồng, VNPay, Escrow, Wallet, ảnh đại diện, thông báo đẩy, cấu hình, upload
-npm run test:e2e     # 16 integration test trên database tutorhub_test (cần MySQL đang chạy)
+npm run test:e2e     # 23 integration test trên database tutorhub_test (cần MySQL đang chạy)
 npm run lint         # kiểm tra kiểu TypeScript
 
 cd frontend
@@ -170,7 +171,7 @@ npm run lint         # ESLint
 npm run format:check # Prettier (npm run format để tự sửa)
 npm run typecheck    # kiểm tra kiểu JS qua JSDoc cho các file có // @ts-check
 npm test             # 24 test Vitest: component, form, giao diện sáng/tối, đa ngôn ngữ
-npm run e2e          # 14 kịch bản Playwright trên trình duyệt thật (cần backend :9090 chạy với DEMO_MODE=true)
+npm run e2e          # 15 kịch bản Playwright trên trình duyệt thật (cần backend :9090 chạy với DEMO_MODE=true)
 ```
 
 Lần đầu chạy `npm run e2e` trên máy mới: `npx playwright install chromium`. Kịch bản e2e tạo một buổi học thật và tua đồng hồ demo, cuối cùng tự **Về giờ thật**; muốn dữ liệu sạch như ban đầu thì `npm run seed` trong `backend/`.
@@ -267,7 +268,7 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 
 ### Tổng hợp nhanh: đã nâng cấp những gì (30/11/2026)
 
-Đọc bảng này trước (20 dòng); chi tiết từng phần ở các mục "30/11/2026" bên dưới.
+Đọc bảng này trước (21 dòng); chi tiết từng phần ở các mục "30/11/2026" bên dưới.
 
 | # | Nâng cấp | Thấy ở đâu / dùng thế nào | File chính |
 |---|----------|---------------------------|-----------|
@@ -291,6 +292,7 @@ File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm tr
 | 18 | **CI GitHub Actions** chạy lint, test backend + frontend, e2e mỗi lần push | Tab Actions trên GitHub | `.github/workflows/ci.yml` |
 | 19 | **Sửa lỗi**: đăng nhập xong quay lại đúng trang đang mở dở (`?next=`), chặn `?next=` trỏ ra trang ngoài | Mở `/app/bookings` khi chưa đăng nhập | `components/RequireAuth.jsx` |
 | 20 | **Bảo mật backend**: giới hạn số lần đăng nhập/OTP, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đổi mật khẩu thì đăng xuất máy khác, kiểm tra file upload thật | Sai mật khẩu quá 10 lần/phút bị chặn 1 phút; đổi mật khẩu ở trang Tài khoản | backend `common/guards/app-throttler.guard.ts`, `common/upload.ts`, `main.ts` (xem phần 5) |
+| 21 | **Sửa 7 lỗi nghiệp vụ** (đặt lịch, ví, khóa tài khoản, thanh toán) | Học viên có trang Ví và rút được tiền hoàn; không giữ quá 3 buổi chưa trả tiền; khóa gia sư thì buổi sắp tới tự hoàn tiền | backend `bookings.service.ts`, `users.service.ts`, frontend `WalletPage.jsx`, `PaymentResultPage.jsx` (xem phần 6) |
 
 Backend: thêm xử lý ảnh đại diện (`sharp`), thông báo đẩy (`web-push`, bảng `push_subscriptions`, API `/api/push/*`), cache `/uploads`. Thêm **4 lớp bảo mật** (giới hạn số lần gọi API, helmet, bắt buộc `JWT_SECRET` khi chạy thật, đăng xuất phiên cũ khi đổi mật khẩu, kiểm tra nội dung file upload): xem phần 5 bên dưới. API cũ giữ nguyên; bảng `users` thêm cột `tokenVersion`; `PUT /api/me/password` trả thêm token mới.
 
@@ -382,6 +384,24 @@ Sau khi kéo code về: `npm install` trong `backend/` (thêm `@nestjs/throttler
 
 Test thêm: 8 unit test (`configuration.spec.ts`, `upload.spec.ts`) và 4 integration test (`test/security.e2e-spec.ts`: bị chặn 429 sau 3 lần sai, header helmet, token cũ bị thu hồi, file giả bị từ chối). Tổng cộng backend có **60 unit test + 16 integration test**, đều qua; 14 kịch bản e2e Playwright vẫn qua. Integration test tắt giới hạn (`test/setup-env.ts`), riêng `security.e2e-spec.ts` bật lại; CI cho e2e đặt `RATE_LIMIT_AUTH_PER_MINUTE=100` vì Playwright đăng nhập cùng tài khoản nhiều lần.
 
+### 30/11/2026 (phần 6): Rà soát logic và sửa 7 lỗi nghiệp vụ
+
+Rà lại toàn bộ luồng đặt lịch, thanh toán, ví, rút tiền, khiếu nại, đánh giá, chat, phân quyền. Phần lõi vẫn chắc (sổ cái có khóa dòng và kiểm tra bất biến, chống đặt trùng 2 lớp, duyệt rút tiền không xử lý 2 lần, mỗi buổi 1 khiếu nại và 1 đánh giá). Đã sửa 7 lỗi sau. Không thêm bảng hay thư viện; không cần `npm install` lại.
+
+| # | Lỗi | Đã sửa thế nào | File |
+|---|---|---|---|
+| 1 | Tiền hoàn của học viên nằm trong ví nhưng không rút được (chỉ gia sư được rút) | Học viên cũng rút được (tối thiểu 100.000đ, admin duyệt như gia sư). Menu học viên có mục **Ví**; trang Thanh toán có link "Rút về ngân hàng". Trang admin Rút tiền đổi cột "Gia sư" thành "Người rút". | `payments.controller.ts` (`WithdrawalsController`), `wallet.service.ts` (`summary`), frontend `WalletPage.jsx`, `PaymentsPage.jsx`, `navigation.js`, `App.jsx` |
+| 2 | Một học viên giữ được mọi khung giờ của gia sư mà không trả tiền | Tối đa **3 buổi chưa thanh toán** cùng lúc (lỗi `TOO_MANY_HOLDS`); admin chỉnh ở `booking.maxPendingHolds`. Các lượt đặt của cùng một học viên khóa dòng `users` nên bấm nhiều tab cùng lúc cũng không lọt. | `bookings.service.ts` (`create`), `system-config.service.ts` |
+| 3 | Khóa tài khoản gia sư nhưng buổi đã trả tiền vẫn giữ nguyên, sau đó còn tự giải ngân cho người bị khóa | Khóa hoặc xóa tài khoản phát sự kiện `user.deactivated`. Buổi **đã trả tiền chưa diễn ra** của gia sư đó: hoàn 100% cho học viên, hủy, báo email. Buổi **chưa trả tiền** (của gia sư hoặc học viên bị khóa): hủy và nhả khung giờ. Buổi đã dạy xong vẫn để học viên xác nhận hoặc khiếu nại như thường. | `users.service.ts`, `common/events.ts`, `bookings.service.ts` (`onUserDeactivated`) |
+| 4 | Học viên đặt được 2 buổi trùng giờ với 2 gia sư khác nhau | Chặn khi trùng với buổi đã trả tiền hoặc đang giữ chỗ (lỗi 409 `STUDENT_TIME_CLASH`, báo mã buổi bị trùng). | `bookings.service.ts` (`create`) |
+| 5 | Mỗi lần bấm "Thanh toán" tạo thêm 1 dòng PENDING, không bao giờ hết hạn | Thêm trạng thái thanh toán `EXPIRED` ("Bỏ dở"): khi buổi học rời trạng thái chờ thanh toán (đã trả bằng lần khác, hết giờ giữ chỗ, bị hủy) thì các lần bỏ dở chuyển sang `EXPIRED`. Nếu tiền của lần bỏ dở vẫn tới (cổng đã trừ tiền) thì vẫn ghi nhận rồi tự hoàn, không bị mất. | `common/enums.ts`, `bookings.service.ts` (`move`), `payments.service.ts`, frontend `utils/labels.js` |
+| 6 | Trang kết quả thanh toán chỉ đọc `?status=` trên URL | Trang hỏi lại backend trạng thái buổi học: đã trả, đã hoàn, hết giữ chỗ, hoặc "đang chờ cổng xác nhận" (tự kiểm tra lại 3 giây/lần, tối đa 10 lần). Sửa URL thành `status=success` cũng không hiện sai nữa. | frontend `pages/payment/PaymentResultPage.jsx` |
+| 7 | Thống kê trạng thái buổi học: lọc cả học viên và gia sư thì điều kiện sau ghi đè điều kiện trước | Dùng `andWhere`. | `bookings.service.ts` (`statusCounts`) |
+
+Chưa đổi: gia sư đã được duyệt vẫn đổi giá và môn dạy mà không cần duyệt lại (buổi đã đặt giữ giá cũ). Đây là quy định của nhóm, ghi ở mục 15 nếu muốn làm.
+
+Test thêm: 7 integration test (`test/logic-fixes.e2e-spec.ts`), 1 kịch bản Playwright (ví học viên) và 1 bước kiểm tra trang kết quả trong `demo-flow.spec.js`. Tổng cộng: backend **60 unit + 23 integration**, frontend **24 Vitest + 15 Playwright**, đều qua; bất biến tiền đúng sau mọi kịch bản.
+
 ## 15. Việc nâng cấp tiếp theo
 
 Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ước lượng cho một người: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày trở lên. Làm xong mục nào thì đánh dấu `[x]` và ghi vào mục 14. **Cả 15 mục đã xong ngày 30/11/2026** (xem mục 14, phần 4).
@@ -415,6 +435,9 @@ Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ướ
 - [ ] Dịch nốt các trang bên trong ứng dụng sang tiếng Anh (đang dịch phần khung, trang chủ và đăng nhập/đăng ký).
 - [ ] Chuyển form hồ sơ gia sư và mở khiếu nại sang `useAppForm` + zod.
 - [ ] Nhắc trước giờ học bằng thông báo đẩy (job chạy mỗi 15 phút, báo trước 1 giờ).
+- [ ] Cho học viên dùng số dư ví để trả buổi học sau (hiện chỉ rút về ngân hàng được).
+- [ ] Gia sư đổi giá hoặc môn dạy sau khi đã duyệt thì cần admin duyệt lại (tùy quy định của nhóm).
+- [ ] Thêm e2e Playwright cho luồng khiếu nại và rút tiền (đã có integration test ở backend).
 
 ## 16. Đề xuất nâng cấp backend
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { walletApi } from '../../api/paymentApi';
 import { useAppForm } from '../../lib/useAppForm';
 import { Alert, Button, Field, Input, Modal, PageHeader, Pagination, Panel, Stat, StatusBadge, Table, Tabs } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { dateTime, money } from '../../utils/format';
 import { WALLET_TX, WITHDRAWAL_STATUS } from '../../utils/labels';
@@ -10,9 +11,11 @@ import { withdrawSchema } from '../../lib/schemas';
 
 const MIN = 100000;
 
-/** Ví gia sư: số dư, tiền đang giữ, lịch sử, rút tiền */
+/** Ví: gia sư (tiền dạy) hoặc học viên (tiền được hoàn): số dư, lịch sử, rút tiền */
 export function WalletPage() {
   const toast = useToast();
+  const { user } = useAuth();
+  const isTutor = user?.role === 'TUTOR';
   const [tab, setTab] = useState('tx');
   const [page, setPage] = useState(1);
   const [wPage, setWPage] = useState(1);
@@ -44,7 +47,11 @@ export function WalletPage() {
     <>
       <PageHeader
         title="Ví"
-        description="Tiền về ví khi học viên xác nhận buổi học hoặc hết hạn khiếu nại. TutorHub giữ lại phí nền tảng trên mỗi buổi."
+        description={
+          isTutor
+            ? 'Tiền về ví khi học viên xác nhận buổi học hoặc hết hạn khiếu nại. TutorHub giữ lại phí nền tảng trên mỗi buổi.'
+            : `Tiền hoàn (hủy buổi, khiếu nại thắng, thanh toán tới muộn) nằm trong ví này. Rút về ngân hàng từ ${money(MIN)}.`
+        }
         actions={
           <Button onClick={() => setOpen(true)} disabled={!s || s.balance < MIN}>
             Rút tiền
@@ -58,10 +65,14 @@ export function WalletPage() {
             <Stat label="Số dư rút được" value={money(s.balance)} />
           </div>
           <div className="bg-surface p-5">
-            <Stat label="TutorHub đang giữ" value={money(s.heldInEscrow)} sub="Học phí các buổi chưa hoàn tất" />
+            <Stat
+              label="TutorHub đang giữ"
+              value={money(s.heldInEscrow)}
+              sub={isTutor ? 'Học phí các buổi chưa hoàn tất' : 'Học phí bạn đã trả, chưa chuyển cho gia sư'}
+            />
           </div>
           <div className="bg-surface p-5">
-            <Stat label="Tổng đã nhận" value={money(s.totalEarned)} />
+            {isTutor ? <Stat label="Tổng đã nhận" value={money(s.totalEarned)} /> : <Stat label="Tổng được hoàn" value={money(s.totalRefunded)} />}
           </div>
           <div className="bg-surface p-5">
             <Stat label="Đã rút" value={money(s.withdrawn)} sub={s.pendingWithdrawal ? `${money(s.pendingWithdrawal)} đang chờ duyệt` : null} />

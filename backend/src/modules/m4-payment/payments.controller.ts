@@ -93,13 +93,13 @@ export class WalletsController {
 export class WithdrawalsController {
   constructor(private readonly withdrawals: WithdrawalsService) {}
 
-  @Roles(Role.TUTOR)
+  @Roles(Role.STUDENT, Role.TUTOR)
   @Post()
   request(@CurrentUser() u: AuthUser, @Body() dto: WithdrawalRequestDto) {
     return this.withdrawals.request(u.id, dto);
   }
 
-  @Roles(Role.TUTOR)
+  @Roles(Role.STUDENT, Role.TUTOR)
   @Get('me')
   mine(@CurrentUser() u: AuthUser, @Query() q: PageQueryDto) {
     return this.withdrawals.mine(u.id, q);

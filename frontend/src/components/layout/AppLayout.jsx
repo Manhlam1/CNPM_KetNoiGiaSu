@@ -93,7 +93,7 @@ export function AppLayout() {
                   <UserRound /> {t('common.profile')}
                 </Link>
               </DropdownMenuItem>
-              {user?.role === 'TUTOR' && (
+              {(user?.role === 'TUTOR' || user?.role === 'STUDENT') && (
                 <DropdownMenuItem asChild>
                   <Link to="/app/wallet">
                     <Wallet /> {t('common.myWallet')}

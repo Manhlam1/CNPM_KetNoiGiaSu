@@ -70,7 +70,7 @@ export function WithdrawalsPage() {
             { key: 'createdAt', title: 'Ngày yêu cầu', sortable: true, render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
             {
               key: 'tutor',
-              title: 'Gia sư',
+              title: 'Người rút',
               render: (w) => (
                 <div>
                   <div className="font-medium">{w.tutorName}</div>

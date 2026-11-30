@@ -41,6 +41,10 @@ test('học viên tìm gia sư, giữ chỗ và thanh toán', async ({ page }) =
   await page.getByRole('button', { name: 'Thanh toán thành công' }).click();
   await expect(page).toHaveURL(/bookingId=(\d+)/);
   bookingId = Number(new URL(page.url()).searchParams.get('bookingId'));
+  // Trang kết quả đọc trạng thái thật từ backend
+  await expect(page.getByRole('heading', { name: 'Thanh toán thành công' })).toBeVisible();
+  await page.goto(`/payment/result?bookingId=${bookingId}&status=failed`);
+  await expect(page.getByRole('heading', { name: 'Thanh toán thành công' })).toBeVisible();
 
   await page.goto(`/app/bookings/${bookingId}`);
   await expect(page.getByText('Đã thanh toán').first()).toBeVisible();

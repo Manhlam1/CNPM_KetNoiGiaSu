@@ -31,7 +31,15 @@ export function PaymentsPage() {
             <Stat label="Đã được hoàn" value={money(s.totalRefunded)} />
           </div>
           <div className="bg-surface p-5">
-            <Stat label="Số dư ví hoàn tiền" value={money(s.balance)} sub="Bản demo: tiền hoàn được ghi vào ví" />
+            <Stat
+              label="Số dư ví hoàn tiền"
+              value={money(s.balance)}
+              sub={
+                <Link to="/app/wallet" className="text-violet hover:underline">
+                  Rút về ngân hàng
+                </Link>
+              }
+            />
           </div>
         </div>
       )}
