@@ -18,10 +18,16 @@ export function DisputesPage() {
     <>
       <PageHeader
         title="Khiếu nại"
-        description={isTutor ? 'Khiếu nại của học viên về buổi dạy của bạn. Gửi phản hồi để quản trị viên có đủ thông tin.' : 'Mở khiếu nại từ trang buổi học trong thời hạn sau giờ học. Học phí được đóng băng cho tới khi xử lý xong.'}
+        description={
+          isTutor
+            ? 'Khiếu nại của học viên về buổi dạy của bạn. Gửi phản hồi để quản trị viên có đủ thông tin.'
+            : 'Mở khiếu nại từ trang buổi học trong thời hạn sau giờ học. Học phí được đóng băng cho tới khi xử lý xong.'
+        }
       />
       {data && data.items.length === 0 ? (
-        <EmptyState title="Không có khiếu nại nào">{isTutor ? 'Mọi buổi dạy đều suôn sẻ.' : 'Nếu buổi học có vấn đề, mở trang buổi học và chọn “Khiếu nại”.'}</EmptyState>
+        <EmptyState title="Không có khiếu nại nào">
+          {isTutor ? 'Mọi buổi dạy đều suôn sẻ.' : 'Nếu buổi học có vấn đề, mở trang buổi học và chọn “Khiếu nại”.'}
+        </EmptyState>
       ) : (
         <Panel padded={false}>
           <Table

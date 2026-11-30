@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { toPage } from '../../../common/api-response';
 import { badRequest, notFound } from '../../../common/app.exception';
 import { Role, UserStatus } from '../../../common/enums';
+import { EVENTS, UserDeactivatedEvent } from '../../../common/events';
 import { skipTake } from '../../../common/pagination';
 import { User } from '../entities/user.entity';
 import { toUserDto } from './user.mapper';
@@ -20,7 +22,15 @@ export interface UserQuery {
 /** Quản lý người dùng phía admin */
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly events: EventEmitter2,
+  ) {}
+
+  /** Báo các module khác (M3 hủy/hoàn tiền các buổi học còn mở của người này) */
+  private async deactivated(userId: number, reason: UserDeactivatedEvent['reason']) {
+    await this.events.emitAsync(EVENTS.USER_DEACTIVATED, { userId, reason } satisfies UserDeactivatedEvent);
+  }
 
   async list(query: UserQuery) {
     const { page, size, skip, take } = skipTake(query);
@@ -48,6 +58,7 @@ export class UsersService {
     const user = await this.getManageable(actorId, id);
     user.status = UserStatus.LOCKED;
     await this.users.save(user);
+    await this.deactivated(id, 'LOCKED');
     return toUserDto(user);
   }
 
@@ -61,6 +72,7 @@ export class UsersService {
   async softDelete(actorId: number, id: number) {
     await this.getManageable(actorId, id);
     await this.users.softDelete({ id });
+    await this.deactivated(id, 'DELETED');
     return { id };
   }
 

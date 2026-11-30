@@ -61,7 +61,9 @@ export function ColumnChart({ data, format = (v) => v, compact = format, height 
           const active = hover === i;
           return (
             <g key={d.label}>
-              {h > 0 && <path d={roundedTop(cx - bw / 2, y(d.value), bw, h, 4)} fill="var(--color-violet)" opacity={hover === null || active ? 1 : 0.55} />}
+              {h > 0 && (
+                <path d={roundedTop(cx - bw / 2, y(d.value), bw, h, 4)} fill="var(--color-violet)" opacity={hover === null || active ? 1 : 0.55} />
+              )}
               {labelled.has(i) && (
                 <text x={cx} y={y(d.value) - 6} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--color-ink)">
                   {compact(d.value)}
@@ -90,7 +92,7 @@ export function ColumnChart({ data, format = (v) => v, compact = format, height 
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[var(--radius-sm)] border border-line bg-white px-3 py-1.5 text-sm shadow-md"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-1.5 text-sm shadow-md"
           style={{ left: m.left + band * hover + band / 2, top: Math.max(0, y(data[hover].value) - 52) }}
         >
           <div className="tabular font-semibold text-ink">{format(data[hover].value)}</div>

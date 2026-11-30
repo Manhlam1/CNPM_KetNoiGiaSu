@@ -2,20 +2,30 @@ import { useState } from 'react';
 import { adminFinanceApi } from '../../api/paymentApi';
 import { Button, Field, Modal, PageHeader, Pagination, Panel, StatusBadge, Table, Tabs, Textarea } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { dateTime, money } from '../../utils/format';
 import { WITHDRAWAL_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
 export function WithdrawalsPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [status, setStatus] = useState('PENDING');
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(15);
   const [reject, setReject] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(null);
-  const { data, loading, reload } = useAsync(() => adminFinanceApi.withdrawals({ status, page, size: 15 }), [status, page]);
+  const { data, loading, reload } = useAsync(() => adminFinanceApi.withdrawals({ status, page, size }), [status, page, size]);
 
   const approve = async (w) => {
+    const ok = await confirm({
+      title: `Duyệt rút ${money(w.amount)}?`,
+      description: `Tiền sẽ được chuyển cho ${w.tutorName}. Thao tác này không hoàn tác được.`,
+      confirmText: 'Duyệt rút tiền',
+      tone: 'ok',
+    });
+    if (!ok) return;
     setBusy(w.id);
     try {
       await adminFinanceApi.approveWithdrawal(w.id);
@@ -55,11 +65,31 @@ export function WithdrawalsPage() {
       />
       <Panel padded={false}>
         <Table
+          searchable
           columns={[
-            { key: 'createdAt', title: 'Ngày yêu cầu', render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
-            { key: 'tutor', title: 'Gia sư', render: (w) => <div><div className="font-medium">{w.tutorName}</div><div className="text-sm text-muted">{w.tutorEmail}</div></div> },
-            { key: 'amount', title: 'Số tiền', render: (w) => <span className="tabular font-semibold">{money(w.amount)}</span> },
-            { key: 'bank', title: 'Tài khoản', render: (w) => <span className="text-sm">{w.bankName} · {w.bankAccount}<br />{w.accountHolder}</span> },
+            { key: 'createdAt', title: 'Ngày yêu cầu', sortable: true, render: (w) => <span className="tabular">{dateTime(w.createdAt)}</span> },
+            {
+              key: 'tutor',
+              title: 'Người rút',
+              render: (w) => (
+                <div>
+                  <div className="font-medium">{w.tutorName}</div>
+                  <div className="text-sm text-muted">{w.tutorEmail}</div>
+                </div>
+              ),
+            },
+            { key: 'amount', title: 'Số tiền', sortable: true, render: (w) => <span className="tabular font-semibold">{money(w.amount)}</span> },
+            {
+              key: 'bank',
+              title: 'Tài khoản',
+              render: (w) => (
+                <span className="text-sm">
+                  {w.bankName} · {w.bankAccount}
+                  <br />
+                  {w.accountHolder}
+                </span>
+              ),
+            },
             { key: 'status', title: 'Trạng thái', render: (w) => <StatusBadge map={WITHDRAWAL_STATUS} value={w.status} /> },
             {
               key: 'act',
@@ -84,7 +114,16 @@ export function WithdrawalsPage() {
           empty={loading ? 'Đang tải…' : 'Không có yêu cầu'}
         />
         <div className="px-4 pb-4">
-          <Pagination page={page} totalPages={data?.totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={data?.totalPages}
+            onChange={setPage}
+            pageSize={size}
+            onPageSizeChange={(n) => {
+              setSize(n);
+              setPage(1);
+            }}
+          />
         </div>
       </Panel>
       <Modal

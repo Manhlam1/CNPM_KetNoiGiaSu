@@ -110,7 +110,9 @@ export class WalletService implements OnModuleInit {
       EscrowStatus.FROZEN,
     ]);
     const refunded = await sum(`SELECT COALESCE(SUM(amount),0) s FROM wallet_transactions WHERE walletId = ? AND type = ?`, [wallet.id, WalletTxType.REFUND]);
-    return { walletId: wallet.id, balance: wallet.balance, totalPaid: paid, heldInEscrow: held, totalRefunded: refunded };
+    const pendingWithdrawal = await sum(`SELECT COALESCE(SUM(amount),0) s FROM withdrawals WHERE userId = ? AND status = ?`, [userId, WithdrawalStatus.PENDING]);
+    const withdrawn = await sum(`SELECT COALESCE(SUM(amount),0) s FROM withdrawals WHERE userId = ? AND status = ?`, [userId, WithdrawalStatus.APPROVED]);
+    return { walletId: wallet.id, balance: wallet.balance, totalPaid: paid, heldInEscrow: held, totalRefunded: refunded, pendingWithdrawal, withdrawn };
   }
 
   async transactions(userId: number, q: { page?: number; size?: number }) {

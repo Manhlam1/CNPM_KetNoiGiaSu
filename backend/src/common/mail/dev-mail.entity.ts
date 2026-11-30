@@ -15,4 +15,8 @@ export class DevMail extends Timestamped {
 
   @Column({ type: 'text' })
   body: string;
+
+  /** Loại thư (REGISTER, RESET_PASSWORD...) để hộp thư demo chỉ cho người đăng ký xem đúng mã OTP đăng ký */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  purpose: string | null;
 }

@@ -69,6 +69,8 @@ export enum PaymentStatus {
   PENDING = 'PENDING',
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
+  /** Lần thanh toán bị bỏ dở: buổi học đã rời trạng thái chờ thanh toán (đã trả bằng lần khác, hết giờ giữ chỗ, bị hủy) */
+  EXPIRED = 'EXPIRED',
 }
 
 /** Trạng thái tiền giữ hộ (escrow) */

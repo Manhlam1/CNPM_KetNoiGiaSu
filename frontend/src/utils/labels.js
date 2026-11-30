@@ -30,7 +30,12 @@ export const ESCROW_STATUS = {
   REFUNDED: ['Đã hoàn cho học viên', 'info'],
   FROZEN: ['Đóng băng (tranh chấp)', 'bad'],
 };
-export const PAYMENT_STATUS = { PENDING: ['Chờ thanh toán', 'warn'], SUCCESS: ['Thành công', 'ok'], FAILED: ['Thất bại', 'bad'] };
+export const PAYMENT_STATUS = {
+  PENDING: ['Chờ thanh toán', 'warn'],
+  SUCCESS: ['Thành công', 'ok'],
+  FAILED: ['Thất bại', 'bad'],
+  EXPIRED: ['Bỏ dở', 'neutral'],
+};
 export const WALLET_TX = {
   PAYMENT_IN: 'Học viên thanh toán (vào ví giữ hộ)',
   ESCROW_OUT: 'Rời ví giữ hộ',

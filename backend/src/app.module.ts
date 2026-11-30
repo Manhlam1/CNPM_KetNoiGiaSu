@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AUTH_RATE_LIMIT, AppThrottlerGuard } from './common/guards/app-throttler.guard';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -29,6 +32,25 @@ import { CommunicationModule } from './modules/m5-communication/communication.mo
         bigNumberStrings: true,
       }),
     }),
+    // Giới hạn số lần gọi API (xem common/guards/app-throttler.guard.ts). Số liệu đọc từ .env lúc khởi động.
+    ThrottlerModule.forRootAsync({
+      useFactory: () => {
+        const r = cfg().rateLimit;
+        return {
+          throttlers: [
+            { name: 'default', ttl: 60_000, limit: r.globalPerMinute },
+            {
+              name: 'auth',
+              ttl: 60_000,
+              limit: r.authPerMinute,
+              blockDuration: 60_000,
+              skipIf: (ctx) => !Reflect.getMetadata(AUTH_RATE_LIMIT, ctx.getHandler()),
+            },
+          ],
+          skipIf: () => !r.enabled,
+        };
+      },
+    }),
     ScheduleModule.forRoot(),
     EventEmitterModule.forRoot(),
     CommonModule,
@@ -42,5 +64,6 @@ import { CommunicationModule } from './modules/m5-communication/communication.mo
     DemoModule,
     SeedModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: AppThrottlerGuard }],
 })
 export class AppModule {}

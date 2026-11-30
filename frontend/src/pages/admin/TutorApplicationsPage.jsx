@@ -13,11 +13,12 @@ export function TutorApplicationsPage() {
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState('PENDING');
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
   const [open, setOpen] = useState(null);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const { data, loading, error, reload } = useAsync(() => adminTutorApi.list({ status, page, size: 10 }), [status, page]);
+  const { data, loading, error, reload } = useAsync(() => adminTutorApi.list({ status, page, size }), [status, page, size]);
   const { data: counts, reload: reloadCounts } = useAsync(() => adminTutorApi.counts(), []);
 
   // Mở thẳng hồ sơ từ link thông báo (?open=id)
@@ -67,9 +68,15 @@ export function TutorApplicationsPage() {
       ),
     },
     { key: 'subjects', title: 'Môn dạy', render: (t) => t.subjects.map((s) => s.name).join(', ') || '—' },
-    { key: 'rate', title: 'Học phí/giờ', render: (t) => <span className="tabular">{money(t.hourlyRate)}</span> },
+    {
+      key: 'rate',
+      title: 'Học phí/giờ',
+      sortable: true,
+      sortValue: (t) => t.hourlyRate,
+      render: (t) => <span className="tabular">{money(t.hourlyRate)}</span>,
+    },
     { key: 'certs', title: 'Chứng chỉ', render: (t) => t.certificates.length },
-    { key: 'submitted', title: 'Ngày gửi', render: (t) => date(t.submittedAt) },
+    { key: 'submitted', title: 'Ngày gửi', sortable: true, sortValue: (t) => t.submittedAt, render: (t) => date(t.submittedAt) },
     { key: 'status', title: 'Trạng thái', render: (t) => <StatusBadge map={TUTOR_STATUS} value={t.status} /> },
     {
       key: 'act',
@@ -96,9 +103,18 @@ export function TutorApplicationsPage() {
       />
       {error && <Alert tone="bad">{error.message}</Alert>}
       <Panel padded={false}>
-        <Table columns={columns} rows={data?.items || []} empty={loading ? 'Đang tải…' : 'Không có hồ sơ nào ở trạng thái này'} />
+        <Table columns={columns} rows={data?.items || []} searchable empty={loading ? 'Đang tải…' : 'Không có hồ sơ nào ở trạng thái này'} />
         <div className="px-4 pb-4">
-          <Pagination page={page} totalPages={data?.totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={data?.totalPages}
+            onChange={setPage}
+            pageSize={size}
+            onPageSizeChange={(n) => {
+              setSize(n);
+              setPage(1);
+            }}
+          />
         </div>
       </Panel>
 
@@ -184,7 +200,12 @@ export function TutorApplicationsPage() {
             {open.rejectReason && <Alert tone="bad">Lý do từ chối trước: {open.rejectReason}</Alert>}
             {rejecting && (
               <Field label="Lý do từ chối (gia sư sẽ nhận được)" htmlFor="reason">
-                <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ví dụ: Ảnh chứng chỉ bị mờ, vui lòng tải lại bản rõ hơn." />
+                <Textarea
+                  id="reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Ví dụ: Ảnh chứng chỉ bị mờ, vui lòng tải lại bản rõ hơn."
+                />
               </Field>
             )}
           </div>

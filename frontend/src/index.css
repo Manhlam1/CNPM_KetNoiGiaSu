@@ -1,9 +1,13 @@
-@import "@fontsource/be-vietnam-pro/400.css";
-@import "@fontsource/be-vietnam-pro/500.css";
-@import "@fontsource/be-vietnam-pro/600.css";
-@import "@fontsource/be-vietnam-pro/700.css";
-@import "@fontsource/patrick-hand/400.css";
-@import "tailwindcss";
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/patrick-hand/400.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Tiền tố dark: theo class .dark trên <html> (ThemeContext bật/tắt) */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
    Bảng màu & chữ của TutorHub
@@ -17,15 +21,18 @@
   --color-grid: #dce7f3;
   --color-ink: #1b2333;
   --color-ink-soft: #3a4459;
-  --color-muted: #6b7689;
+  --color-muted: #626d80; /* đủ tương phản 4.5:1 trên nền xám nhạt */
   --color-line: #e3e8ef;
   --color-wash: #f4f7fb;
+  --color-surface: #ffffff; /* nền thẻ, ô nhập, thanh điều hướng */
+  --color-on-accent: #ffffff; /* chữ trên nền tím / đỏ / xanh */
 
   --color-violet: #4a3aa6;
   --color-violet-dark: #3a2d88;
   --color-violet-tint: #eeebfa;
 
   --color-redpen: #d2402b;
+  --color-redpen-dark: #b3321f; /* chữ đỏ trên nền đỏ nhạt (đủ tương phản 4.5:1) */
   --color-redpen-tint: #fcebe8;
 
   --color-ok: #1f7a4d;
@@ -35,11 +42,100 @@
   --color-info: #1e5fa8;
   --color-info-tint: #e6effa;
 
-  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
 
   --radius-sm: 6px;
   --radius-md: 10px;
+}
+
+/* ============================================================
+   Token của shadcn/ui, ánh xạ sang bảng màu TutorHub ở trên.
+   Nhờ vậy component shadcn (src/components/ui/*.jsx) tự mang
+   màu mực tím / giấy ô ly thay vì màu xám mặc định của shadcn.
+   Lưu ý: "muted" của TutorHub là màu CHỮ xám, nên trong các file
+   shadcn mình đã đổi bg-muted -> bg-wash.
+   ============================================================ */
+:root {
+  --radius: 0.625rem;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-violet);
+  --primary-foreground: var(--color-on-accent);
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-ink);
+  --accent: var(--color-wash);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-redpen);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-violet);
+}
+
+/* ============================================================
+   Chế độ tối: "giấy đêm" — nền xanh đen, mực tím sáng, bút đỏ dịu.
+   Chỉ đổi giá trị biến; mọi class (bg-surface, text-violet, ...) giữ nguyên.
+   Màu nhấn được làm sáng lên nên chữ trên nền nhấn chuyển sang màu tối
+   (--color-on-accent) để vẫn đủ tương phản 4.5:1.
+   ============================================================ */
+.dark {
+  color-scheme: dark;
+  --color-paper: #0e131d;
+  --color-grid: #1d2737;
+  --color-ink: #e6eaf2;
+  --color-ink-soft: #bcc4d3;
+  --color-muted: #8e98aa;
+  --color-line: #273044;
+  --color-wash: #161d2a;
+  --color-surface: #131a26;
+  --color-on-accent: #0b0f18;
+
+  --color-violet: #a99bff;
+  --color-violet-dark: #c3b9ff;
+  --color-violet-tint: #241f45;
+
+  --color-redpen: #f2836f;
+  --color-redpen-dark: #f59a88;
+  --color-redpen-tint: #3a1d1a;
+
+  --color-ok: #57c994;
+  --color-ok-tint: #13301f;
+  --color-warn: #e3a94e;
+  --color-warn-tint: #33260f;
+  --color-info: #79b0f0;
+  --color-info-tint: #142a45;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html,
@@ -66,13 +162,19 @@ h3 {
 
 /* Vở ô ly: ô lớn 32px, mỗi ô chia 4 dòng kẻ mờ, lề đỏ bên trái */
 .oly-paper {
-  background-color: #fff;
+  --oly-margin: rgba(210, 64, 43, 0.45);
+  --oly-major: rgba(118, 154, 206, 0.32);
+  --oly-minor: rgba(118, 154, 206, 0.14);
+  background-color: var(--color-surface);
   background-image:
-    linear-gradient(to right, transparent 47px, rgba(210, 64, 43, 0.45) 47px, rgba(210, 64, 43, 0.45) 49px, transparent 49px),
-    linear-gradient(to right, rgba(118, 154, 206, 0.32) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(118, 154, 206, 0.32) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(118, 154, 206, 0.14) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px, 32px 8px;
+    linear-gradient(to right, transparent 47px, var(--oly-margin) 47px, var(--oly-margin) 49px, transparent 49px),
+    linear-gradient(to right, var(--oly-major) 1px, transparent 1px), linear-gradient(to bottom, var(--oly-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--oly-minor) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px,
+    32px 8px;
 }
 
 :focus-visible {
@@ -112,6 +214,12 @@ h3 {
 }
 
 /* Thanh cuộn mảnh cho khung chat */
+.dark .oly-paper {
+  --oly-margin: rgba(242, 131, 111, 0.35);
+  --oly-major: rgba(120, 150, 200, 0.16);
+  --oly-minor: rgba(120, 150, 200, 0.07);
+}
+
 .thin-scroll::-webkit-scrollbar {
   width: 8px;
 }

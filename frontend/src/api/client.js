@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 //  HTTP client dùng chung
 //  - Tự gắn JWT (Authorization: Bearer ...)
@@ -8,7 +9,13 @@ import axios from 'axios';
 
 const AUTH_KEY = 'tutorhub_auth';
 
+/** Lỗi từ API: message để hiện cho người dùng, errorCode để xử lý riêng (vd. EMAIL_NOT_VERIFIED) */
 export class ApiError extends Error {
+  /**
+   * @param {string} message
+   * @param {string | null} errorCode
+   * @param {number} status mã HTTP, 0 nếu không tới được máy chủ
+   */
   constructor(message, errorCode, status) {
     super(message);
     this.errorCode = errorCode;
@@ -16,7 +23,11 @@ export class ApiError extends Error {
   }
 }
 
+/** @typedef {{ token: string, user: Record<string, any> }} AuthState */
+
+/** Phiên đăng nhập lưu trong localStorage */
 export const authStore = {
+  /** @returns {AuthState | null} */
   get() {
     try {
       return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
@@ -24,6 +35,7 @@ export const authStore = {
       return null;
     }
   },
+  /** @param {AuthState} value */
   set(value) {
     try {
       localStorage.setItem(AUTH_KEY, JSON.stringify(value));
@@ -38,12 +50,15 @@ export const authStore = {
       /* ignore */
     }
   },
+  /** @returns {string | null} */
   token() {
     return this.get()?.token || null;
   },
 };
 
+/** @type {(() => void) | null} */
 let onUnauthorized = null;
+/** @param {() => void} fn gọi khi token hết hạn (401) */
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
@@ -59,6 +74,7 @@ instance.interceptors.request.use((config) => {
   return config;
 });
 
+/** @param {any} err lỗi axios @returns {ApiError} */
 function toError(err) {
   if (err.response) {
     const p = err.response.data || {};
@@ -70,6 +86,12 @@ function toError(err) {
   return new ApiError('Không kết nối được máy chủ. Kiểm tra backend (cổng 9090) đã chạy chưa.', 'NETWORK_ERROR', 0);
 }
 
+/**
+ * @param {'get' | 'post' | 'put' | 'patch' | 'delete'} method
+ * @param {string} url đường dẫn sau /api, vd. "/tutors"
+ * @param {{ params?: Record<string, any>, data?: any, headers?: Record<string, string> }} [opts]
+ * @returns {Promise<any>} phần `data` của ApiResponse
+ */
 async function request(method, url, { params, data, headers } = {}) {
   try {
     const res = await instance.request({ method, url: `/api${url}`, params, data, headers });
@@ -80,7 +102,13 @@ async function request(method, url, { params, data, headers } = {}) {
   }
 }
 
-/** Gọi API, trả về cả message (cho các thao tác cần hiện thông báo của backend) */
+/**
+ * Gọi API, trả về cả message (cho các thao tác cần hiện thông báo của backend)
+ * @param {'get' | 'post' | 'put' | 'patch' | 'delete'} method
+ * @param {string} url
+ * @param {any} [data]
+ * @returns {Promise<{ data: any, message: string | undefined }>}
+ */
 export async function requestWithMessage(method, url, data) {
   try {
     const res = await instance.request({ method, url: `/api${url}`, data });
@@ -91,10 +119,16 @@ export async function requestWithMessage(method, url, data) {
 }
 
 export const http = {
+  /** @param {string} url @param {Record<string, any>} [params] */
   get: (url, params) => request('get', url, { params }),
+  /** @param {string} url @param {any} [data] */
   post: (url, data) => request('post', url, { data }),
+  /** @param {string} url @param {any} [data] */
   put: (url, data) => request('put', url, { data }),
+  /** @param {string} url @param {any} [data] */
   patch: (url, data) => request('patch', url, { data }),
+  /** @param {string} url */
   delete: (url) => request('delete', url),
+  /** @param {string} url @param {FormData} formData */
   upload: (url, formData) => request('post', url, { data: formData, headers: { 'Content-Type': 'multipart/form-data' } }),
 };

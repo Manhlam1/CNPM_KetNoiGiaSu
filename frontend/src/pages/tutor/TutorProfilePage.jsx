@@ -29,7 +29,7 @@ function Chip({ on, onClick, children }) {
       aria-pressed={on}
       className={cx(
         'rounded-full border px-3 py-1 text-sm transition-colors',
-        on ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-white text-ink-soft hover:border-ink-soft/40',
+        on ? 'border-violet bg-violet-tint font-medium text-violet' : 'border-line bg-surface text-ink-soft hover:border-ink-soft/40',
       )}
     >
       {children}
@@ -144,7 +144,7 @@ export function TutorProfilePage() {
         }
       />
 
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-line bg-white px-5 py-4">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface px-5 py-4">
         <StatusBadge map={TUTOR_STATUS} value={p.status} />
         <span className="text-ink-soft">
           {p.status === 'DRAFT' && 'Hoàn thiện các mục bên dưới rồi bấm “Gửi duyệt”.'}
@@ -164,10 +164,23 @@ export function TutorProfilePage() {
           <Panel title="Giới thiệu bản thân">
             <div className="flex flex-col gap-4">
               <Field label="Tiêu đề hồ sơ" hint="Một câu nói rõ bạn dạy gì, cho ai. 10–160 ký tự." htmlFor="headline">
-                <Input id="headline" value={form.headline} onChange={set('headline')} maxLength={160} placeholder="Gia sư Toán THPT, 5 năm luyện thi đại học" />
+                <Input
+                  id="headline"
+                  value={form.headline}
+                  onChange={set('headline')}
+                  maxLength={160}
+                  placeholder="Gia sư Toán THPT, 5 năm luyện thi đại học"
+                />
               </Field>
               <Field label="Giới thiệu" hint={`${form.bio.length}/3000 ký tự, tối thiểu 50`} htmlFor="bio">
-                <Textarea id="bio" rows={7} value={form.bio} onChange={set('bio')} maxLength={3000} placeholder="Kinh nghiệm, phương pháp dạy, kết quả học viên đạt được…" />
+                <Textarea
+                  id="bio"
+                  rows={7}
+                  value={form.bio}
+                  onChange={set('bio')}
+                  maxLength={3000}
+                  placeholder="Kinh nghiệm, phương pháp dạy, kết quả học viên đạt được…"
+                />
               </Field>
               <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
                 <Field label="Học vấn" htmlFor="education">
@@ -209,7 +222,13 @@ export function TutorProfilePage() {
         <div className="flex flex-col gap-6">
           <Panel title="Học phí và khu vực">
             <div className="flex flex-col gap-4">
-              <Field label="Học phí mỗi giờ (đồng)" hint={form.hourlyRate ? `Học viên thấy: ${money(Math.round(Number(form.hourlyRate) / 1000) * 1000)}/giờ` : 'Từ 50.000đ đến 2.000.000đ'} htmlFor="rate">
+              <Field
+                label="Học phí mỗi giờ (đồng)"
+                hint={
+                  form.hourlyRate ? `Học viên thấy: ${money(Math.round(Number(form.hourlyRate) / 1000) * 1000)}/giờ` : 'Từ 50.000đ đến 2.000.000đ'
+                }
+                htmlFor="rate"
+              >
                 <Input id="rate" type="number" step={10000} min={50000} value={form.hourlyRate} onChange={set('hourlyRate')} />
               </Field>
               <Field label="Hình thức dạy" htmlFor="mode">
@@ -258,13 +277,18 @@ export function TutorProfilePage() {
               ))}
             </ul>
             <div className="flex flex-col gap-2">
-              <Input placeholder="Tên chứng chỉ, vd. IELTS 8.0" value={cert.title} onChange={(e) => setCert({ ...cert, title: e.target.value })} aria-label="Tên chứng chỉ" />
+              <Input
+                placeholder="Tên chứng chỉ, vd. IELTS 8.0"
+                value={cert.title}
+                onChange={(e) => setCert({ ...cert, title: e.target.value })}
+                aria-label="Tên chứng chỉ"
+              />
               <input
                 ref={fileRef}
                 type="file"
                 accept="image/*,application/pdf"
                 onChange={(e) => setCert({ ...cert, file: e.target.files?.[0] || null })}
-                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm"
+                className="text-sm file:mr-3 file:rounded file:border file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-sm"
                 aria-label="File chứng chỉ"
               />
               <Button type="button" variant="secondary" onClick={upload} loading={uploading}>

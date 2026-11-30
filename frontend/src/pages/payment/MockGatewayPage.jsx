@@ -25,7 +25,9 @@ export function MockGatewayPage() {
     setBusy(success ? 'ok' : 'cancel');
     try {
       const r = await paymentApi.mockComplete(txnRef, success);
-      navigate(`/payment/result?bookingId=${r.bookingId}&status=${success ? (r.status === 'REFUNDED' ? 'refunded' : 'success') : 'failed'}`, { replace: true });
+      navigate(`/payment/result?bookingId=${r.bookingId}&status=${success ? (r.status === 'REFUNDED' ? 'refunded' : 'success') : 'failed'}`, {
+        replace: true,
+      });
     } catch (err) {
       toast.error(err.message);
       setBusy(null);
@@ -34,17 +36,17 @@ export function MockGatewayPage() {
 
   if (loading) return <PageLoader />;
   return (
-    <div className="min-h-screen bg-[#eef1f5] px-4 py-12">
+    <div className="min-h-screen bg-wash px-4 py-12">
       <div className="mx-auto max-w-md">
         <div className="mb-4 rounded-[var(--radius-sm)] border border-dashed border-warn/50 bg-warn-tint px-4 py-2 text-center text-sm text-warn">
           Cổng thanh toán giả lập dùng để demo. Không có tiền thật được chuyển.
         </div>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-white shadow-sm">
-          <div className="flex items-center gap-3 border-b border-line bg-ink px-5 py-4 text-white">
+        <div className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-sm">
+          <div className="flex items-center gap-3 border-b border-line bg-ink px-5 py-4 text-paper">
             <Landmark className="size-6" />
             <div>
               <div className="font-semibold">Cổng thanh toán thử nghiệm</div>
-              <div className="text-sm text-white/70">Mã giao dịch {txnRef}</div>
+              <div className="text-sm text-paper/70">Mã giao dịch {txnRef}</div>
             </div>
           </div>
           {error ? (
@@ -77,7 +79,9 @@ export function MockGatewayPage() {
                 </Alert>
               ) : (
                 <>
-                  <p className="tabular mt-5 text-sm text-ink-soft">{left > 0 ? `Chỗ được giữ thêm ${mmss(left)}` : 'Đã hết thời gian giữ chỗ. Nếu vẫn thanh toán, tiền sẽ được hoàn lại.'}</p>
+                  <p className="tabular mt-5 text-sm text-ink-soft">
+                    {left > 0 ? `Chỗ được giữ thêm ${mmss(left)}` : 'Đã hết thời gian giữ chỗ. Nếu vẫn thanh toán, tiền sẽ được hoàn lại.'}
+                  </p>
                   <div className="mt-3 flex flex-col gap-2">
                     <Button size="lg" variant="ok" loading={busy === 'ok'} disabled={!!busy} onClick={() => finish(true)}>
                       Thanh toán thành công

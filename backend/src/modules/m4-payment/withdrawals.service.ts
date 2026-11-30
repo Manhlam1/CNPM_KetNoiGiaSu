@@ -13,7 +13,7 @@ import { WalletService } from './wallet.service';
 export const MIN_WITHDRAWAL = 100_000;
 
 /**
- * Rút tiền: gia sư yêu cầu -> trừ ví ngay (WITHDRAWAL_HOLD) -> admin duyệt (chuyển khoản mô phỏng)
+ * Rút tiền: gia sư (tiền dạy) hoặc học viên (tiền được hoàn) yêu cầu -> trừ ví ngay (WITHDRAWAL_HOLD) -> admin duyệt (chuyển khoản mô phỏng)
  * hoặc từ chối (cộng lại ví, WITHDRAWAL_REVERSAL).
  */
 @Injectable()

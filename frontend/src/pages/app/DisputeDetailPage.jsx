@@ -5,6 +5,7 @@ import { disputeApi } from '../../api/disputeApi';
 import { Alert, Button, Field, PageHeader, PageLoader, Panel, StatusBadge, Textarea, cx } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { dateTime, lessonTime, money, time } from '../../utils/format';
 import { BOOKING_STATUS, DISPUTE_CATEGORY, DISPUTE_STATUS, ESCROW_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
@@ -14,6 +15,7 @@ export function DisputeDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const { data: d, loading, error, setData } = useAsync(() => disputeApi.detail(id), [id]);
   const [response, setResponse] = useState('');
   const [decision, setDecision] = useState('REFUND');
@@ -38,7 +40,10 @@ export function DisputeDetailPage() {
 
   return (
     <>
-      <Link to={isAdmin ? '/app/admin/disputes' : '/app/disputes'} className="mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
+      <Link
+        to={isAdmin ? '/app/admin/disputes' : '/app/disputes'}
+        className="mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
+      >
         <ArrowLeft className="size-4" /> Khiếu nại
       </Link>
       <PageHeader
@@ -48,7 +53,8 @@ export function DisputeDetailPage() {
       />
       {d.status !== 'OPEN' && (
         <Alert tone={d.status === 'RESOLVED_REFUND' ? 'info' : 'ok'} className="mb-6">
-          Đã xử lý lúc {dateTime(d.resolvedAt)}: {d.status === 'RESOLVED_REFUND' ? 'hoàn học phí cho học viên' : 'chuyển học phí cho gia sư'}. Ghi chú: {d.resolutionNote}
+          Đã xử lý lúc {dateTime(d.resolvedAt)}: {d.status === 'RESOLVED_REFUND' ? 'hoàn học phí cho học viên' : 'chuyển học phí cho gia sư'}. Ghi
+          chú: {d.resolutionNote}
         </Alert>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -59,7 +65,13 @@ export function DisputeDetailPage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 {d.evidenceUrls.map((u, i) =>
                   u.endsWith('.pdf') ? (
-                    <a key={u} href={u} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded border border-line px-3 py-2 text-violet hover:underline">
+                    <a
+                      key={u}
+                      href={u}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded border border-line px-3 py-2 text-violet hover:underline"
+                    >
                       <FileText className="size-4" /> Bằng chứng {i + 1}
                     </a>
                   ) : (
@@ -84,7 +96,11 @@ export function DisputeDetailPage() {
                   <Textarea id="resp" rows={4} value={response} onChange={(e) => setResponse(e.target.value)} maxLength={3000} />
                 </Field>
                 <div>
-                  <Button loading={busy} disabled={response.trim().length < 10} onClick={() => run(() => disputeApi.respond(d.id, response.trim()), 'Đã gửi phản hồi')}>
+                  <Button
+                    loading={busy}
+                    disabled={response.trim().length < 10}
+                    onClick={() => run(() => disputeApi.respond(d.id, response.trim()), 'Đã gửi phản hồi')}
+                  >
                     Gửi phản hồi
                   </Button>
                 </div>
@@ -102,7 +118,9 @@ export function DisputeDetailPage() {
                     const fromStudent = m.senderId === d.student?.id;
                     return (
                       <li key={m.id} className="mb-2 text-[14.5px]">
-                        <span className={cx('font-semibold', fromStudent ? 'text-info' : 'text-violet')}>{fromStudent ? d.student?.fullName : d.tutor?.fullName}</span>{' '}
+                        <span className={cx('font-semibold', fromStudent ? 'text-info' : 'text-violet')}>
+                          {fromStudent ? d.student?.fullName : d.tutor?.fullName}
+                        </span>{' '}
                         <span className="tabular text-xs text-muted">{dateTime(m.createdAt)}</span>
                         <p className="text-ink-soft">{m.content}</p>
                       </li>
@@ -123,7 +141,13 @@ export function DisputeDetailPage() {
                     ['REFUND', 'Hoàn tiền cho học viên', `Học viên nhận lại ${money(d.payment?.amount)}`],
                     ['RELEASE', 'Chuyển tiền cho gia sư', 'Gia sư nhận học phí trừ hoa hồng'],
                   ].map(([v, l, s]) => (
-                    <label key={v} className={cx('cursor-pointer rounded-[var(--radius-sm)] border p-3', decision === v ? 'border-violet bg-violet-tint' : 'border-line')}>
+                    <label
+                      key={v}
+                      className={cx(
+                        'cursor-pointer rounded-[var(--radius-sm)] border p-3',
+                        decision === v ? 'border-violet bg-violet-tint' : 'border-line',
+                      )}
+                    >
                       <input type="radio" name="decision" value={v} checked={decision === v} onChange={() => setDecision(v)} className="sr-only" />
                       <div className={cx('font-semibold', decision === v && 'text-violet')}>{l}</div>
                       <div className="text-sm text-ink-soft">{s}</div>
@@ -131,10 +155,33 @@ export function DisputeDetailPage() {
                   ))}
                 </div>
                 <Field label="Ghi chú gửi hai bên" htmlFor="note">
-                  <Textarea id="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="Căn cứ quyết định…" />
+                  <Textarea
+                    id="note"
+                    rows={3}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    maxLength={1000}
+                    placeholder="Căn cứ quyết định…"
+                  />
                 </Field>
                 <div>
-                  <Button variant={decision === 'REFUND' ? 'danger' : 'ok'} loading={busy} disabled={note.trim().length < 5} onClick={() => run(() => disputeApi.resolve(d.id, decision, note.trim()), 'Đã xử lý khiếu nại')}>
+                  <Button
+                    variant={decision === 'REFUND' ? 'danger' : 'ok'}
+                    loading={busy}
+                    disabled={note.trim().length < 5}
+                    onClick={async () => {
+                      const refund = decision === 'REFUND';
+                      const ok = await confirm({
+                        title: refund ? 'Hoàn tiền cho học viên?' : 'Chuyển tiền cho gia sư?',
+                        description: refund
+                          ? `Học viên nhận lại ${money(d.payment?.amount)}. Khiếu nại sẽ đóng và không mở lại được.`
+                          : 'Gia sư nhận học phí sau khi trừ hoa hồng. Khiếu nại sẽ đóng và không mở lại được.',
+                        confirmText: refund ? 'Hoàn tiền' : 'Chuyển tiền',
+                        tone: refund ? 'danger' : 'ok',
+                      });
+                      if (ok) run(() => disputeApi.resolve(d.id, decision, note.trim()), 'Đã xử lý khiếu nại');
+                    }}
+                  >
                     {decision === 'REFUND' ? 'Hoàn tiền cho học viên' : 'Chuyển tiền cho gia sư'}
                   </Button>
                 </div>

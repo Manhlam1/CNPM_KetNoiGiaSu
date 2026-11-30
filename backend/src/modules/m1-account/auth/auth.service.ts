@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { issueMailboxTicket, mailboxEnabled } from '../../../common/mail/mailbox';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
@@ -8,6 +9,9 @@ import { OtpPurpose, UserStatus } from '../../../common/enums';
 import { User } from '../entities/user.entity';
 import { toUserDto } from '../users/user.mapper';
 import { ChangePasswordDto, LoginDto, RegisterDto, ResetPasswordDto, UpdateProfileDto } from './auth.dto';
+import { unlink } from 'fs/promises';
+import { basename, join } from 'path';
+import { cfg } from '../../../config/configuration';
 import { OtpService } from './otp.service';
 
 @Injectable()
@@ -47,7 +51,7 @@ export class AuthService {
       );
     }
     await this.otp.issue(email, OtpPurpose.REGISTER);
-    return { email, message: 'Đã gửi mã OTP tới email của bạn' };
+    return { email, message: 'Đã gửi mã OTP tới email của bạn', ...this.mailboxTicket(email) };
   }
 
   async resendRegisterOtp(emailRaw: string) {
@@ -57,7 +61,12 @@ export class AuthService {
       throw badRequest('NOT_PENDING', 'Tài khoản không ở trạng thái chờ xác thực');
     }
     await this.otp.issue(email, OtpPurpose.REGISTER);
-    return { email };
+    return { email, ...this.mailboxTicket(email) };
+  }
+
+  /** Chế độ demo: vé để người vừa đăng ký xem mã OTP đăng ký của chính email này trong hộp thư demo */
+  private mailboxTicket(email: string): { mailboxTicket?: string } {
+    return mailboxEnabled() ? { mailboxTicket: issueMailboxTicket(this.jwt, email) } : {};
   }
 
   /** Xác thực OTP đăng ký -> kích hoạt tài khoản và đăng nhập luôn */
@@ -109,8 +118,9 @@ export class AuthService {
     await this.otp.verify(email, OtpPurpose.RESET_PASSWORD, dto.code);
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
     if (user.status === UserStatus.PENDING_VERIFICATION) user.status = UserStatus.ACTIVE; // đã chứng minh sở hữu email
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // đăng xuất mọi thiết bị
     await this.users.save(user);
-    return { message: 'Đặt lại mật khẩu thành công' };
+    return { message: 'Đặt lại mật khẩu thành công, các phiên đăng nhập cũ đã bị đăng xuất' };
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto) {
@@ -119,8 +129,10 @@ export class AuthService {
       throw badRequest('WRONG_PASSWORD', 'Mật khẩu hiện tại không đúng');
     }
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // các thiết bị khác bị đăng xuất
     await this.users.save(user);
-    return { message: 'Đổi mật khẩu thành công' };
+    // Trả token mới để thiết bị đang dùng vẫn đăng nhập tiếp
+    return { message: 'Đổi mật khẩu thành công, các thiết bị khác đã bị đăng xuất', ...this.issueToken(user) };
   }
 
   async me(userId: number) {
@@ -138,12 +150,18 @@ export class AuthService {
   }
 
   async setAvatar(userId: number, url: string) {
+    const before = await this.users.findOne({ where: { id: userId }, select: { id: true, avatarUrl: true } });
     await this.users.update({ id: userId }, { avatarUrl: url });
+    // Xóa ảnh cũ do người dùng upload (không đụng tới ảnh mẫu hay link ngoài)
+    const old = before?.avatarUrl;
+    if (old && old !== url && old.startsWith('/uploads/avatars/')) {
+      await unlink(join(process.cwd(), cfg().uploadDir, 'avatars', basename(old))).catch(() => undefined);
+    }
     return this.me(userId);
   }
 
   issueToken(user: User) {
-    const token = this.jwt.sign({ sub: user.id, role: user.role, email: user.email });
+    const token = this.jwt.sign({ sub: user.id, role: user.role, email: user.email, tv: user.tokenVersion ?? 0 });
     return { token, user: toUserDto(user) };
   }
 }

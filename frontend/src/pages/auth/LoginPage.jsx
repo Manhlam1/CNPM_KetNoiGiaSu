@@ -1,33 +1,43 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAppForm } from '../../lib/useAppForm';
+import { loginSchema } from '../../lib/schemas';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/accountApi';
 import { AuthShell } from '../../components/layout/AuthShell';
 import { Alert, Button, Field, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { safeNext } from '../../components/RequireAuth';
 
 const DEMO = [
-  ['Học viên', 'hocvien@tutorhub.vn'],
-  ['Gia sư', 'giasu@tutorhub.vn'],
-  ['Quản trị', 'admin@tutorhub.vn'],
+  ['STUDENT', 'hocvien@tutorhub.vn'],
+  ['TUTOR', 'giasu@tutorhub.vn'],
+  ['ADMIN', 'admin@tutorhub.vn'],
 ];
 
 export function LoginPage() {
   const { signIn } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ email: params.get('email') || '', password: '' });
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useAppForm(loginSchema, { defaultValues: { email: params.get('email') || '', password: '' } });
   const [error, setError] = useState('');
   const [errorCode, setErrorCode] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (form) => {
     setError('');
     setLoading(true);
     try {
       const res = await authApi.login(form.email, form.password);
       signIn(res);
-      navigate(params.get('next') || '/app', { replace: true });
+      navigate(safeNext(params.get('next')), { replace: true });
     } catch (err) {
       setError(err.message);
       setErrorCode(err.errorCode);
@@ -37,53 +47,56 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell title="Đăng nhập" subtitle="Chào mừng bạn quay lại TutorHub.">
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <AuthShell title={t('login.title')} subtitle={t('login.subtitle')}>
+      <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
         {error && (
           <Alert tone="bad">
             {error}
             {errorCode === 'EMAIL_NOT_VERIFIED' && (
               <>
                 {' '}
-                <Link className="font-semibold underline" to={`/verify-otp?email=${encodeURIComponent(form.email)}&resend=1`}>
-                  Xác thực ngay
+                <Link className="font-semibold underline" to={`/verify-otp?email=${encodeURIComponent(getValues('email'))}&resend=1`}>
+                  {t('login.verifyNow')}
                 </Link>
               </>
             )}
           </Alert>
         )}
-        <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <Field label="Email" htmlFor="email" error={errors.email?.message}>
+          <Input id="email" type="email" autoComplete="email" required {...register('email')} />
         </Field>
-        <Field label="Mật khẩu" htmlFor="password">
-          <Input id="password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <Field label={t('login.password')} htmlFor="password" error={errors.password?.message}>
+          <Input id="password" type="password" autoComplete="current-password" required {...register('password')} />
         </Field>
         <div className="flex items-center justify-between text-sm">
           <Link to="/forgot-password" className="text-violet hover:underline">
-            Quên mật khẩu?
+            {t('login.forgot')}
           </Link>
         </div>
         <Button type="submit" size="lg" loading={loading}>
-          Đăng nhập
+          {t('common.login')}
         </Button>
         <p className="text-center text-ink-soft">
-          Chưa có tài khoản?{' '}
+          {t('login.noAccount')}{' '}
           <Link to="/register" className="font-semibold text-violet hover:underline">
-            Đăng ký
+            {t('common.register')}
           </Link>
         </p>
       </form>
       <div className="mt-8 rounded-[var(--radius-md)] border border-dashed border-line p-4 text-sm">
-        <p className="font-medium text-ink-soft">Tài khoản mẫu để demo (mật khẩu đều là 123456)</p>
+        <p className="font-medium text-ink-soft">{t('login.demoTitle')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {DEMO.map(([label, email]) => (
+          {DEMO.map(([role, email]) => (
             <button
               key={email}
               type="button"
-              onClick={() => setForm({ email, password: '123456' })}
-              className="rounded-full border border-line bg-white px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
+              onClick={() => {
+                setValue('email', email, { shouldValidate: true });
+                setValue('password', '123456', { shouldValidate: true });
+              }}
+              className="rounded-full border border-line bg-surface px-3 py-1 text-ink-soft hover:border-violet hover:text-violet"
             >
-              {label}
+              {t(`role.${role}`)}
             </button>
           ))}
         </div>

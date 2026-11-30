@@ -9,9 +9,9 @@ import { useAsync } from '../../utils/useAsync';
 
 export function UsersPage() {
   const toast = useToast();
-  const [filter, setFilter] = useState({ q: '', role: '', status: '', page: 1 });
+  const [filter, setFilter] = useState({ q: '', role: '', status: '', page: 1, size: 15 });
   const [confirm, setConfirm] = useState(null);
-  const params = Object.fromEntries(Object.entries({ ...filter, size: 15 }).filter(([, v]) => v !== ''));
+  const params = Object.fromEntries(Object.entries({ ...filter }).filter(([, v]) => v !== ''));
   const { data, loading, error, reload } = useAsync(() => adminAccountApi.users(params), [JSON.stringify(params)]);
 
   const act = async (fn, msg) => {
@@ -28,6 +28,8 @@ export function UsersPage() {
     {
       key: 'name',
       title: 'Người dùng',
+      sortable: true,
+      sortValue: (u) => u.fullName,
       render: (u) => (
         <div className="flex items-center gap-3">
           <Avatar name={u.fullName} url={u.avatarUrl} size={34} />
@@ -38,10 +40,10 @@ export function UsersPage() {
         </div>
       ),
     },
-    { key: 'role', title: 'Vai trò', render: (u) => ROLE[u.role] },
+    { key: 'role', title: 'Vai trò', sortable: true, sortValue: (u) => ROLE[u.role], render: (u) => ROLE[u.role] },
     { key: 'status', title: 'Trạng thái', render: (u) => <StatusBadge map={USER_STATUS} value={u.status} /> },
-    { key: 'created', title: 'Ngày tạo', render: (u) => date(u.createdAt) },
-    { key: 'last', title: 'Đăng nhập gần nhất', render: (u) => dateTime(u.lastLoginAt) },
+    { key: 'created', title: 'Ngày tạo', sortable: true, sortValue: (u) => u.createdAt, render: (u) => date(u.createdAt) },
+    { key: 'last', title: 'Đăng nhập gần nhất', sortable: true, sortValue: (u) => u.lastLoginAt, render: (u) => dateTime(u.lastLoginAt) },
     {
       key: 'actions',
       title: '',
@@ -77,7 +79,12 @@ export function UsersPage() {
             value={filter.q}
             onChange={(e) => setFilter({ ...filter, q: e.target.value, page: 1 })}
           />
-          <Select className="w-44" value={filter.role} onChange={(e) => setFilter({ ...filter, role: e.target.value, page: 1 })} aria-label="Lọc vai trò">
+          <Select
+            className="w-44"
+            value={filter.role}
+            onChange={(e) => setFilter({ ...filter, role: e.target.value, page: 1 })}
+            aria-label="Lọc vai trò"
+          >
             <option value="">Mọi vai trò</option>
             {Object.entries(ROLE).map(([k, v]) => (
               <option key={k} value={k}>
@@ -85,7 +92,12 @@ export function UsersPage() {
               </option>
             ))}
           </Select>
-          <Select className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })} aria-label="Lọc trạng thái">
+          <Select
+            className="w-48"
+            value={filter.status}
+            onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })}
+            aria-label="Lọc trạng thái"
+          >
             <option value="">Mọi trạng thái</option>
             {Object.entries(USER_STATUS).map(([k, [v]]) => (
               <option key={k} value={k}>
@@ -94,10 +106,20 @@ export function UsersPage() {
             ))}
           </Select>
         </div>
-        {error && <Alert tone="bad" className="m-4">{error.message}</Alert>}
+        {error && (
+          <Alert tone="bad" className="m-4">
+            {error.message}
+          </Alert>
+        )}
         <Table columns={columns} rows={data?.items || []} empty={loading ? 'Đang tải…' : 'Không có người dùng phù hợp'} />
         <div className="px-4 pb-4">
-          <Pagination page={filter.page} totalPages={data?.totalPages} onChange={(page) => setFilter({ ...filter, page })} />
+          <Pagination
+            page={filter.page}
+            totalPages={data?.totalPages}
+            onChange={(page) => setFilter({ ...filter, page })}
+            pageSize={filter.size}
+            onPageSizeChange={(size) => setFilter({ ...filter, size, page: 1 })}
+          />
         </div>
       </Panel>
       <Modal

@@ -4,9 +4,11 @@ import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ApiResponse } from '../../../common/api-response';
 import { badRequest } from '../../../common/app.exception';
 import { AuthUser, CurrentUser, Public } from '../../../common/decorators';
-import { publicUrl, uploadOptions } from '../../../common/upload';
+import { publicUrl, uploadOptions, VerifyUploads } from '../../../common/upload';
 import { ChangePasswordDto, EmailDto, LoginDto, RegisterDto, ResetPasswordDto, UpdateProfileDto, VerifyOtpDto } from './auth.dto';
+import { optimizeAvatar } from '../../../common/image';
 import { AuthService } from './auth.service';
+import { AuthRateLimit } from '../../../common/guards/app-throttler.guard';
 
 @ApiTags('M1 - Xác thực')
 @Controller('auth')
@@ -14,6 +16,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
+  @AuthRateLimit()
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     const r = await this.auth.register(dto);
@@ -21,6 +24,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post('verify-otp')
   @HttpCode(200)
   async verify(@Body() dto: VerifyOtpDto) {
@@ -28,6 +32,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post('resend-otp')
   @HttpCode(200)
   async resend(@Body() dto: EmailDto) {
@@ -35,6 +40,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post('login')
   @HttpCode(200)
   async login(@Body() dto: LoginDto) {
@@ -42,6 +48,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post('forgot-password')
   @HttpCode(200)
   async forgot(@Body() dto: EmailDto) {
@@ -50,6 +57,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post('reset-password')
   @HttpCode(200)
   async reset(@Body() dto: ResetPasswordDto) {
@@ -80,6 +88,7 @@ export class ProfileController {
     return this.auth.updateProfile(u.id, dto);
   }
 
+  @AuthRateLimit()
   @Put('password')
   async changePassword(@CurrentUser() u: AuthUser, @Body() dto: ChangePasswordDto) {
     const r = await this.auth.changePassword(u.id, dto);
@@ -88,10 +97,11 @@ export class ProfileController {
 
   @Post('avatar')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', uploadOptions('avatars')))
+  @UseInterceptors(FileInterceptor('file', uploadOptions('avatars')), VerifyUploads)
   async avatar(@CurrentUser() u: AuthUser, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw badRequest('NO_FILE', 'Chưa chọn file');
     if (!file.mimetype.startsWith('image/')) throw badRequest('INVALID_FILE', 'Ảnh đại diện phải là file ảnh');
-    return this.auth.setAvatar(u.id, publicUrl('avatars', file.filename));
+    const name = await optimizeAvatar(file.path);
+    return this.auth.setAvatar(u.id, publicUrl('avatars', name));
   }
 }

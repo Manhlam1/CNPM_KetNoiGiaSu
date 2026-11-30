@@ -1,0 +1,24 @@
+{
+  // Kiểm tra kiểu cho JavaScript (không chuyển sang TypeScript):
+  // - checkJs tắt cho toàn dự án; file nào có dòng "// @ts-check" ở đầu thì được kiểm tra
+  // - Kiểu khai báo bằng JSDoc (/** @param {string} x */) ngay trong file .js/.jsx
+  // - Chạy: npm run typecheck   (VS Code cũng tự gạch đỏ lỗi kiểu trong các file này)
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "src/sw.js"]
+}

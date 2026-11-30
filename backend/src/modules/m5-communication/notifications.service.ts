@@ -9,6 +9,7 @@ import { skipTake } from '../../common/pagination';
 import { User } from '../m1-account/entities/user.entity';
 import { Message } from './entities/message.entity';
 import { Notification } from './entities/notification.entity';
+import { PushService } from './push/push.service';
 import { RealtimeGateway } from './realtime.gateway';
 
 export interface NotifyPayload {
@@ -21,7 +22,7 @@ export interface NotifyPayload {
 /**
  * NotificationService dùng chung cho mọi module:
  *   notify(userId, { type, title, body, link }, { email: true })
- * -> lưu DB + đẩy realtime + (tùy chọn) gửi email.
+ * -> lưu DB + đẩy realtime + thông báo đẩy tới thiết bị đã bật + (tùy chọn) gửi email.
  * Lỗi gửi thông báo không làm hỏng nghiệp vụ gọi nó.
  */
 @Injectable()
@@ -34,6 +35,7 @@ export class NotificationsService {
     @InjectRepository(Message) private readonly messages: Repository<Message>,
     private readonly gateway: RealtimeGateway,
     private readonly mail: MailService,
+    private readonly push: PushService,
   ) {}
 
   async notify(userIds: number | number[], p: NotifyPayload, opts: { email?: boolean } = {}) {
@@ -42,6 +44,8 @@ export class NotificationsService {
       try {
         const n = await this.repo.save(this.repo.create({ userId, type: p.type, title: p.title, body: p.body ?? null, link: p.link ?? null }));
         this.gateway.emitToUser(userId, 'notification:new', this.toDto(n));
+        // Không chờ: dịch vụ đẩy chậm không làm chậm nghiệp vụ; PushService tự nuốt lỗi
+        void this.push.sendToUser(userId, { title: p.title, body: p.body, link: p.link, tag: `n${n.id}` });
         if (opts.email) {
           const u = await this.users.findOneBy({ id: userId });
           if (u) await this.mail.send(u.email, `TutorHub - ${p.title}`, `${p.body ?? ''}\n\nXem chi tiết trên TutorHub.`);

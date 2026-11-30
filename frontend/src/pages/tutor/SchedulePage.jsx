@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { availabilityApi } from '../../api/bookingApi';
-import { Alert, Button, Field, Input, PageHeader, Panel, Select, cx } from '../../components/ui';
+import { Alert, Button, Field, PageHeader, Panel, Select, cx, Hint } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
 import { time, vnDateKey } from '../../utils/format';
 import { WEEKDAYS } from '../../utils/labels';
+import { DatePicker } from '../../components/DatePicker';
 import { useAsync } from '../../utils/useAsync';
 
 const TZ = 'Asia/Ho_Chi_Minh';
@@ -21,10 +22,16 @@ const mondayOf = (key) => {
 };
 const label = (key, opt) => new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, ...opt }).format(new Date(`${key}T12:00:00+07:00`));
 
+// Các mốc giờ 15 phút một, từ 06:00 tới 23:00 (khung giờ hợp lệ của hệ thống)
+const TIMES = Array.from({ length: (23 - 6) * 4 + 1 }, (_, i) => {
+  const m = 6 * 60 + i * 15;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+});
+
 const SLOT_STYLE = {
   AVAILABLE: 'border-violet/30 bg-violet-tint text-violet',
   HELD: 'border-warn/40 bg-warn-tint text-warn',
-  BOOKED: 'border-ink/20 bg-ink text-white',
+  BOOKED: 'border-ink/20 bg-ink text-paper',
 };
 
 export function SchedulePage() {
@@ -87,8 +94,15 @@ export function SchedulePage() {
 
   return (
     <>
-      <PageHeader title="Lịch trống" description="Mở khung giờ bạn rảnh. Lịch lặp hằng tuần tự sinh khung giờ cho 4 tuần tới; học viên chọn một khung để đặt." />
-      {rules.error && <Alert tone="bad" className="mb-4">{rules.error.message}</Alert>}
+      <PageHeader
+        title="Lịch trống"
+        description="Mở khung giờ bạn rảnh. Lịch lặp hằng tuần tự sinh khung giờ cho 4 tuần tới; học viên chọn một khung để đặt."
+      />
+      {rules.error && (
+        <Alert tone="bad" className="mb-4">
+          {rules.error.message}
+        </Alert>
+      )}
       <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-6">
           <Panel title="Thêm khung giờ">
@@ -102,7 +116,7 @@ export function SchedulePage() {
                     type="button"
                     key={v}
                     onClick={() => setForm({ ...form, type: v })}
-                    className={cx('rounded px-2 py-1.5 text-sm', form.type === v ? 'bg-white font-semibold text-ink shadow-sm' : 'text-ink-soft')}
+                    className={cx('rounded px-2 py-1.5 text-sm', form.type === v ? 'bg-surface font-semibold text-ink shadow-sm' : 'text-ink-soft')}
                   >
                     {l}
                   </button>
@@ -120,15 +134,32 @@ export function SchedulePage() {
                 </Field>
               ) : (
                 <Field label="Ngày" htmlFor="date">
-                  <Input id="date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+                  <DatePicker id="date" value={form.date} onChange={(date) => setForm({ ...form, date })} min={vnDateKey(new Date())} required />
                 </Field>
               )}
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Từ" htmlFor="st">
-                  <Input id="st" type="time" step={900} value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
+                  <Select
+                    id="st"
+                    value={form.startTime}
+                    onChange={(e) => {
+                      const startTime = e.target.value;
+                      // Giờ kết thúc phải sau giờ bắt đầu: tự đẩy lên 2 tiếng nếu đang sai
+                      const endTime = form.endTime > startTime ? form.endTime : TIMES[Math.min(TIMES.indexOf(startTime) + 8, TIMES.length - 1)];
+                      setForm({ ...form, startTime, endTime });
+                    }}
+                  >
+                    {TIMES.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
                 </Field>
                 <Field label="Đến" htmlFor="et">
-                  <Input id="et" type="time" step={900} value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
+                  <Select id="et" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })}>
+                    {TIMES.filter((t) => t > form.startTime).map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
                 </Field>
               </div>
               <p className="text-sm text-muted">Mỗi buổi từ 30 phút đến 4 giờ, trong khoảng 06:00–23:00.</p>
@@ -144,14 +175,20 @@ export function SchedulePage() {
               {[...weekly, ...oneOff].map((r) => (
                 <li key={r.id} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-0">
                   <div className="flex-1">
-                    <div className="font-medium">{r.type === 'WEEKLY' ? `${WEEKDAYS[r.dayOfWeek]} hằng tuần` : label(r.date, { weekday: 'long', day: '2-digit', month: '2-digit' })}</div>
+                    <div className="font-medium">
+                      {r.type === 'WEEKLY'
+                        ? `${WEEKDAYS[r.dayOfWeek]} hằng tuần`
+                        : label(r.date, { weekday: 'long', day: '2-digit', month: '2-digit' })}
+                    </div>
                     <div className="tabular text-sm text-ink-soft">
                       {r.startTime}–{r.endTime}
                     </div>
                   </div>
-                  <button onClick={() => removeRule(r)} className="rounded p-1.5 text-muted hover:bg-wash hover:text-redpen" aria-label="Xóa lịch">
-                    <Trash2 className="size-4" />
-                  </button>
+                  <Hint label="Xóa lịch này">
+                    <button onClick={() => removeRule(r)} className="rounded p-1.5 text-muted hover:bg-wash hover:text-redpen" aria-label="Xóa lịch">
+                      <Trash2 className="size-4" />
+                    </button>
+                  </Hint>
                 </li>
               ))}
             </ul>
@@ -168,6 +205,16 @@ export function SchedulePage() {
               <Button variant="secondary" size="sm" onClick={() => setWeek(mondayOf(vnDateKey(new Date())))}>
                 Tuần này
               </Button>
+              <div className="w-28">
+                <DatePicker
+                  value={week}
+                  onChange={(k) => k && setWeek(mondayOf(k))}
+                  placeholder="Đến ngày…"
+                  aria-label="Chọn tuần để xem"
+                  className="h-8 text-sm"
+                  compact
+                />
+              </div>
               <Button variant="secondary" size="sm" onClick={() => setWeek(addDays(week, 7))} aria-label="Tuần sau">
                 <ChevronRight className="size-4" />
               </Button>
@@ -204,13 +251,15 @@ export function SchedulePage() {
                         </Link>
                       ) : (
                         s.status === 'AVAILABLE' && (
-                          <button
-                            onClick={() => cancelSlot(s)}
-                            className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-white/60 hover:opacity-100"
-                            aria-label="Hủy khung giờ này"
-                          >
-                            <X className="size-3.5" />
-                          </button>
+                          <Hint label="Hủy khung giờ này">
+                            <button
+                              onClick={() => cancelSlot(s)}
+                              className="absolute right-0.5 top-0.5 rounded p-0.5 opacity-60 hover:bg-surface/60 hover:opacity-100"
+                              aria-label="Hủy khung giờ này"
+                            >
+                              <X className="size-3.5" />
+                            </button>
+                          </Hint>
                         )
                       )}
                     </div>

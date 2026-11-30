@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { lessonTime, money, time, vnDateKey } from '../utils/format';
 import { useAsync } from '../utils/useAsync';
 import { Alert, Button, Field, Select, Spinner, Textarea, cx } from './ui';
+import { DatePicker } from './DatePicker';
 
 const TZ = 'Asia/Ho_Chi_Minh';
 const dayLabel = (key) => {
@@ -60,7 +61,11 @@ export function SlotPicker({ tutor, disabled }) {
     if (!user) return navigate(`/login?next=/tutors/${tutor.id}`);
     setBusy(true);
     try {
-      const b = await bookingApi.create({ slotId: selected.id, ...(subjectId ? { subjectId: Number(subjectId) } : {}), ...(note.trim() ? { note: note.trim() } : {}) });
+      const b = await bookingApi.create({
+        slotId: selected.id,
+        ...(subjectId ? { subjectId: Number(subjectId) } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      });
       toast.success(`Đã giữ chỗ ${b.code}. Hoàn tất thanh toán trong ${policies?.holdMinutes ?? 15} phút.`);
       await goToPayment(b.id, navigate);
     } catch (err) {
@@ -77,10 +82,31 @@ export function SlotPicker({ tutor, disabled }) {
         <Button variant="secondary" size="sm" disabled={first <= todayKey} onClick={() => setWeekStart(addDays(first, -7))} aria-label="Tuần trước">
           <ChevronLeft className="size-4" />
         </Button>
-        <span className="text-sm text-ink-soft">
-          {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
-        </span>
-        <Button variant="secondary" size="sm" disabled={addDays(first, 7) > lastKey} onClick={() => setWeekStart(addDays(first, 7))} aria-label="Tuần sau">
+        <div className="flex items-center gap-2">
+          <span className="hidden text-sm text-ink-soft sm:inline">
+            {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
+          </span>
+          {/* Lịch tháng: ngày có giờ trống in đậm, ngày không có thì không chọn được */}
+          <div className="w-28">
+            <DatePicker
+              value={days[0]}
+              onChange={(k) => k && setWeekStart(k)}
+              isAvailable={(k) => (byDay.get(k) || []).length > 0}
+              min={todayKey}
+              max={lastKey}
+              aria-label="Nhảy tới ngày có giờ trống"
+              className="h-8 text-sm"
+              compact
+            />
+          </div>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={addDays(first, 7) > lastKey}
+          onClick={() => setWeekStart(addDays(first, 7))}
+          aria-label="Tuần sau"
+        >
           <ChevronRight className="size-4" />
         </Button>
       </div>
@@ -89,7 +115,10 @@ export function SlotPicker({ tutor, disabled }) {
           const list = byDay.get(k) || [];
           const l = dayLabel(k);
           return (
-            <div key={k} className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-white' : 'border-dashed border-line bg-wash/50')}>
+            <div
+              key={k}
+              className={cx('rounded-[var(--radius-sm)] border p-2', list.length ? 'border-line bg-surface' : 'border-dashed border-line bg-wash/50')}
+            >
               <div className="mb-1.5 text-center">
                 <div className="text-xs capitalize text-muted">{l.weekday}</div>
                 <div className="tabular text-sm font-semibold">{l.day}</div>
@@ -104,7 +133,7 @@ export function SlotPicker({ tutor, disabled }) {
                     aria-pressed={selected?.id === s.id}
                     className={cx(
                       'tabular rounded px-1 py-1.5 text-[13px] font-medium transition-colors',
-                      selected?.id === s.id ? 'bg-violet text-white' : 'bg-violet-tint text-violet hover:bg-violet/15',
+                      selected?.id === s.id ? 'bg-violet text-on-accent' : 'bg-violet-tint text-violet hover:bg-violet/15',
                       disabled && 'cursor-not-allowed opacity-50',
                     )}
                   >
@@ -135,7 +164,14 @@ export function SlotPicker({ tutor, disabled }) {
               </Select>
             </Field>
             <Field label="Lời nhắn cho gia sư" hint="Không bắt buộc" htmlFor="sp-note">
-              <Textarea id="sp-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Ví dụ: em cần ôn chương Đạo hàm" />
+              <Textarea
+                id="sp-note"
+                rows={2}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+                placeholder="Ví dụ: em cần ôn chương Đạo hàm"
+              />
             </Field>
           </div>
           {user && user.role !== 'STUDENT' ? (

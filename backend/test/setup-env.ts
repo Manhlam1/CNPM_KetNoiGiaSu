@@ -10,3 +10,5 @@ process.env.VNPAY_TMN_CODE = 'TESTTMN1';
 process.env.VNPAY_HASH_SECRET = 'TESTHASHSECRET';
 process.env.VNPAY_PROCESS_ON_RETURN = 'false';
 process.env.JWT_SECRET = 'test-secret-0123456789-abcdefghij';
+// Test gọi API rất nhiều lần từ cùng một IP: tắt giới hạn (security.e2e-spec.ts tự bật lại để kiểm tra)
+process.env.RATE_LIMIT_ENABLED = 'false';
