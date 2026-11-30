@@ -263,6 +263,34 @@ Danh sách file của từng module: [docs/MODULES.md](docs/MODULES.md).
 File `.env` chứa mật khẩu DB, `JWT_SECRET`, secret VNPay và đã nằm trong `.gitignore`. Repo chỉ chứa `.env.example`. Trước khi push, chạy `git status` để chắc chắn không có file `.env` nào được thêm vào.
 ## 14. Nhật ký thay đổi
 
+### Tổng hợp nhanh: đã nâng cấp những gì (30/11/2026)
+
+Đọc bảng này trước; chi tiết từng phần ở các mục "30/11/2026" bên dưới.
+
+| # | Nâng cấp | Thấy ở đâu / dùng thế nào | File chính |
+|---|----------|---------------------------|-----------|
+| 1 | Giao diện chuyển sang **shadcn/ui**, giữ phong cách vở ô ly | Mọi trang | `frontend/src/components/ui.jsx`, `components/ui/*.jsx`, `index.css` |
+| 2 | **Khung chờ** thay vòng xoay, **toast Sonner**, **menu tài khoản** dạng dropdown, **hộp hỏi lại** trước thao tác tiền | Khi tải trang; góc phải trên; admin duyệt rút tiền / xử lý khiếu nại | `context/ToastContext.jsx`, `context/ConfirmContext.jsx`, `layout/AppLayout.jsx` |
+| 3 | **Tải trang lười**: JS chính giảm từ 640 KB xuống khoảng 400 KB | Tự động | `App.jsx` |
+| 4 | **Trang chủ và thẻ gia sư** mới (điểm bút đỏ, phiếu học phí, 3 bước, dải cam kết) | `/` | `pages/public/HomePage.jsx`, `components/TutorCard.jsx` |
+| 5 | **Trang chi tiết gia sư** mới: ảnh lớn, 3 tab, thẻ đặt lịch dính, thanh đặt lịch trên điện thoại | `/tutors/:id` | `pages/public/TutorDetailPage.jsx` |
+| 6 | **Bảng admin**: sắp xếp theo cột, tìm nhanh không dấu, chọn 10/20/50 dòng | 7 trang admin | `Table`, `Pagination` trong `ui.jsx` |
+| 7 | **Chọn ngày bằng lịch**, giờ theo mốc 15 phút | Lịch trống (gia sư), chọn buổi học | `components/DatePicker.jsx`, `tutor/SchedulePage.jsx`, `SlotPicker.jsx` |
+| 8 | **Form báo lỗi ngay dưới từng ô** (react-hook-form + zod) | Đăng nhập, đăng ký, quên mật khẩu, tài khoản, rút tiền | `lib/schemas.js`, `lib/useAppForm.js` |
+| 9 | **Chế độ tối** "giấy đêm", nhớ lựa chọn | Nút mặt trăng ở thanh trên / menu tài khoản | `context/ThemeContext.jsx`, `index.css` (`.dark`) |
+| 10 | **Tiếng Việt / English** | Nút VI/EN ở thanh trên | `src/i18n/` |
+| 11 | **PWA**: cài lên màn hình chính, mở được khi mất mạng | Trình duyệt hiện nút "Cài đặt ứng dụng" | `src/sw.js`, `vite.config.js`, `public/pwa-*.png` |
+| 12 | **Thông báo đẩy** tới điện thoại/máy tính kể cả khi đã đóng trang | Trang Thông báo → "Bật thông báo trên thiết bị này" | backend `m5-communication/push/`, frontend `lib/pwa.js`, `components/PushToggle.jsx` |
+| 13 | **Ảnh đại diện** tự thu nhỏ còn 320px WebP, xóa EXIF, xóa ảnh cũ; tải ảnh lười | Đổi ảnh ở trang Tài khoản | backend `common/image.ts` |
+| 14 | **Truy cập (a11y)**: tooltip nút icon, nhãn ô nhập, độ tương phản; axe 0 lỗi | Mọi trang | `ui.jsx` (`Button`, `Field`) |
+| 15 | **ESLint + Prettier** | `npm run lint`, `npm run format` | `frontend/eslint.config.js`, `.prettierrc.json` |
+| 16 | **Kiểm tra kiểu JS** (JSDoc + `// @ts-check`) | `npm run typecheck` | `frontend/jsconfig.json` |
+| 17 | **Test frontend**: 24 test Vitest + 14 kịch bản e2e Playwright | `npm test`, `npm run e2e` | `frontend/src/**/*.test.*`, `frontend/e2e/` |
+| 18 | **CI GitHub Actions** chạy lint, test backend + frontend, e2e mỗi lần push | Tab Actions trên GitHub | `.github/workflows/ci.yml` |
+| 19 | **Sửa lỗi**: đăng nhập xong quay lại đúng trang đang mở dở (`?next=`), chặn `?next=` trỏ ra trang ngoài | Mở `/app/bookings` khi chưa đăng nhập | `components/RequireAuth.jsx` |
+
+Backend thay đổi ít: thêm xử lý ảnh đại diện (`sharp`), thông báo đẩy (`web-push`, bảng `push_subscriptions`, API `/api/push/*`), cache `/uploads`, thêm 5 unit test. Không đổi API cũ, không đổi bảng cũ.
+
 ### 30/11/2026: Chuyển giao diện sang shadcn/ui
 
 **Đã làm**
@@ -365,10 +393,45 @@ Danh sách việc còn lại, xếp theo thứ tự nên làm. Công sức ướ
 - [x] **PWA và thông báo đẩy** (vừa). Cài được lên điện thoại, nhận thông báo khi có tin nhắn hoặc buổi học sắp bắt đầu.
 - [x] **Đa ngôn ngữ Việt/Anh** (vừa). Gom chữ trong `utils/labels.js` và các trang vào file dịch (react-i18next).
 
-**Còn có thể làm tiếp** (chưa có trong danh sách trên)
+**Còn có thể làm tiếp** (chưa có trong danh sách trên; phần backend xem mục 16)
 
 - [ ] Dịch nốt các trang bên trong ứng dụng sang tiếng Anh (đang dịch phần khung, trang chủ và đăng nhập/đăng ký).
 - [ ] Chuyển form hồ sơ gia sư và mở khiếu nại sang `useAppForm` + zod.
 - [ ] Nhắc trước giờ học bằng thông báo đẩy (job chạy mỗi 15 phút, báo trước 1 giờ).
+
+## 16. Đề xuất nâng cấp backend
+
+Rà lại `backend/` ngày 30/11/2026. Nền tảng đã tốt: tiền tính bằng số nguyên và có kiểm tra bất biến sổ cái, khóa dòng khi đặt lịch, OTP băm bằng bcrypt và giới hạn 5 lần nhập sai, `ValidationPipe` chặn trường lạ, 52 unit test + 12 integration test. Những việc dưới đây giúp hệ thống an toàn và dễ vận hành hơn khi chạy thật. Công sức: **nhỏ** khoảng nửa ngày, **vừa** 1–2 ngày, **lớn** từ 3 ngày.
+
+**Bảo mật (nên làm trước khi đưa lên mạng)**
+
+- [ ] **Giới hạn số lần gọi API** (nhỏ). Thêm `@nestjs/throttler`: đăng nhập, quên mật khẩu, gửi lại OTP tối đa khoảng 5 lần/phút mỗi IP. Hiện chưa có gì chặn dò mật khẩu đăng nhập.
+- [ ] **Header bảo mật bằng `helmet`** (nhỏ). Một dòng trong `main.ts`; ẩn `X-Powered-By`, thêm `X-Content-Type-Options`, chống nhúng iframe.
+- [ ] **Bắt buộc `JWT_SECRET` khi chạy thật** (nhỏ). `config/configuration.ts` đang có giá trị mặc định; khi `NODE_ENV=production` mà thiếu `JWT_SECRET` (hoặc còn giá trị mẫu) thì dừng khởi động và báo lỗi.
+- [ ] **Đổi mật khẩu thì đăng xuất các phiên cũ** (nhỏ). Thêm cột `tokenVersion` (hoặc `passwordChangedAt`) vào `users`, ghi vào JWT và kiểm tra trong `JwtAuthGuard`. Hiện guard đã chặn tài khoản bị khóa, nhưng token cũ vẫn dùng được tới khi hết hạn (1 ngày) sau khi đổi hoặc đặt lại mật khẩu, nên ai lấy được token vẫn vào được.
+- [ ] **Kiểm tra nội dung file upload** (nhỏ). `common/upload.ts` đang tin `mimetype` do trình duyệt gửi. Đọc vài byte đầu file (thư viện `file-type`) để chắc chắn là ảnh/PDF thật; ảnh chứng chỉ cũng nên chạy qua `sharp` để xóa EXIF như ảnh đại diện.
+- [ ] **Tắt Swagger và công cụ demo khi chạy thật** (nhỏ). `/api/docs` luôn bật; `DEMO_MODE` mặc định `true`. Nên mặc định tắt khi `NODE_ENV=production`.
+
+**Dữ liệu và vận hành**
+
+- [ ] **Dùng migration thay cho `DB_SYNC=true`** (vừa). `synchronize` có thể xóa cột khi entity đổi tên. Sinh migration bằng TypeORM CLI (`typeorm migration:generate`), chạy `migration:run` khi khởi động, tắt `DB_SYNC` ở môi trường thật.
+- [ ] **Endpoint kiểm tra sức khỏe** (nhỏ). `GET /api/health` (dùng `@nestjs/terminus`) kiểm tra DB; docker-compose và CI dùng nó thay cho gọi `/api/tutors`.
+- [ ] **Job nền an toàn khi chạy nhiều bản backend** (vừa). `booking-jobs.service.ts` chạy `@Interval(30s)` trong mọi tiến trình; chạy 2 bản sẽ xử lý trùng. Thêm khóa MySQL (`GET_LOCK('tutorhub_jobs', 0)`) quanh `runAll()` để mỗi lúc chỉ một bản chạy.
+- [ ] **Log có cấu trúc** (nhỏ). Dùng `nestjs-pino`: log JSON, gắn mã request cho mỗi lần gọi, ẩn token và mật khẩu, dễ tìm lỗi khi demo.
+- [ ] **Lưu file trên dịch vụ lưu trữ** (vừa, khi deploy). Thư mục `uploads/` trên đĩa sẽ mất khi container bị tạo lại; chuyển sang S3/Cloudinary/MinIO hoặc ít nhất gắn volume trong docker-compose.
+- [ ] **Sao lưu database tự động** (nhỏ). Script `mysqldump` hằng ngày trong docker-compose (giữ 7 bản).
+
+**Tính năng**
+
+- [ ] **Nhắc trước giờ học** (nhỏ). Job mỗi 15 phút tìm buổi học bắt đầu trong 1 giờ tới, gửi thông báo + thông báo đẩy cho cả học viên và gia sư (đánh dấu đã nhắc để không gửi lặp).
+- [ ] **Hàng đợi email** (vừa). Email đang gửi ngay trong request; SMTP chậm làm API chậm theo. Đưa vào hàng đợi (BullMQ + Redis, hoặc bảng `outbox` trong MySQL và job gửi).
+- [ ] **Tìm kiếm gia sư nhanh hơn** (vừa). Thêm FULLTEXT index cho tên, tiêu đề, giới thiệu; cache kết quả `/api/meta` và `/api/policies` vài phút.
+- [ ] **Báo cáo doanh thu theo tháng cho admin** (vừa). API tổng hợp hoa hồng, tiền giữ, hoàn tiền theo tháng; xuất CSV.
+
+**Test**
+
+- [ ] **Đo độ phủ test** (nhỏ). `npm test -- --coverage`, đặt ngưỡng trong `jest.config.js` và cho CI chạy.
+- [ ] **Integration test cho phần còn thiếu** (vừa). Rút tiền (gửi, duyệt, từ chối, cộng lại tiền), đánh giá, chat qua Socket.IO, phân quyền (học viên gọi API admin phải bị 403).
+- [ ] **Test tải** (nhỏ). Script `k6` cho tìm gia sư và đặt lịch để biết hệ thống chịu được bao nhiêu người dùng cùng lúc.
 
 # CNPM_KetNoiGiaSu
